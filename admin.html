@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dispatch Console | MARS Equipment's Chennai</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/jpeg" href="assets/images/logo.jpg" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="styles/main.css?v=2.3" />
+  <link rel="stylesheet" href="styles/auth.css?v=2.3" />
+  <style>
+    .admin-wrap { max-width: 1280px; margin: 0 auto; padding: 1.5rem 1.5rem 4rem; }
+    .admin-topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.75rem; padding-bottom: 1.15rem; border-bottom: 1px solid var(--border-subtle); }
+    .admin-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem; margin-bottom: 1.75rem; }
+    .admin-tabs { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+    .admin-panel { display: none; }
+    .admin-panel.active { display: block; }
+    .admin-toolbar { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1rem; align-items: center; }
+    .admin-toolbar .form-control, .admin-toolbar .form-select { width: auto; min-width: 200px; padding: 0.55rem 0.85rem; font-size: 0.86rem; }
+    .admin-card-list { display: flex; flex-direction: column; gap: 0.85rem; }
+    .admin-row-card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.1rem 1.3rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+    .admin-row-card:hover { border-color: var(--border-medium); }
+    .admin-select { width: auto; min-width: 190px; padding: 0.45rem 0.75rem; font-size: 0.84rem; }
+    .live-pill { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.4rem 0.85rem; border-radius: var(--radius-full); font-size: 0.78rem; font-weight: 700; background: rgba(16, 185, 129, 0.15); color: #6EE7B7; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .live-pill.offline { background: rgba(245, 158, 11, 0.15); color: #FCD34D; border-color: rgba(245, 158, 11, 0.35); }
+    .check-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.85rem 1.1rem; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); }
+    .log-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    .log-table th, .log-table td { text-align: left; padding: 0.55rem 0.7rem; border-bottom: 1px solid var(--border-subtle); }
+    .log-table th { color: var(--text-muted); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="admin-wrap">
+    <div class="admin-topbar">
+      <a href="index.html" class="brand-logo">
+        <img src="assets/images/logo.jpg" alt="MARS Equipment's Chennai Logo" class="brand-logo-img" width="44" height="44" />
+        <div class="logo-text">
+          <span class="logo-name">MARS <span class="highlight-text">ADMIN</span></span>
+          <span class="logo-tagline">Dispatch Console</span>
+        </div>
+      </a>
+      <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+        <span class="live-pill offline" id="admin-sse-pill"><span class="pulse-dot busy-dot"></span> Offline</span>
+        <span id="admin-who" style="font-size: 0.82rem; color: var(--text-secondary);"></span>
+        <a href="index.html" class="btn btn-outline btn-sm"><i class="fa-solid fa-globe"></i> View Website</a>
+        <button type="button" id="admin-logout-btn" class="btn btn-outline btn-sm" style="display: none;"><i class="fa-solid fa-right-from-bracket"></i> Sign Out</button>
+      </div>
+    </div>
+
+    <!-- Admin sign-in gate -->
+    <div id="admin-auth-gate" style="max-width: 440px; margin: 3rem auto; background: var(--bg-card); border: 1px solid var(--border-medium); border-radius: var(--radius-lg); padding: 2rem; display: none;">
+      <span class="badge badge-orange" style="margin-bottom: 0.75rem;"><i class="fa-solid fa-shield-halved"></i> Staff Only</span>
+      <h2 style="font-size: 1.4rem; margin-bottom: 0.5rem;">Admin Sign In</h2>
+      <p style="font-size: 0.86rem; color: var(--text-secondary); margin-bottom: 1.25rem;">Sign in with your MARS administrator account to manage bookings, leads, fleet and customers.</p>
+      <form id="admin-login-form" style="display: flex; flex-direction: column; gap: 1rem;">
+        <input type="text" id="admin-user" class="form-control" required placeholder="Admin username or email" autocomplete="username" />
+        <input type="password" id="admin-pass" class="form-control" required placeholder="Password" autocomplete="current-password" />
+        <div id="admin-login-error" style="display: none; color: #FCA5A5; font-size: 0.85rem;"></div>
+        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-unlock"></i> Sign In to Console</button>
+      </form>
+    </div>
+
+    <!-- Console -->
+    <div id="admin-console-main" style="display: none;">
+      <div class="admin-kpis">
+        <div class="dash-stat-card"><div class="dash-stat-num" id="kpi-active">0</div><div class="dash-stat-lbl">Active / Pending Bookings</div></div>
+        <div class="dash-stat-card"><div class="dash-stat-num" id="kpi-leads" style="color: var(--primary);">0</div><div class="dash-stat-lbl">New Quote Leads</div></div>
+        <div class="dash-stat-card"><div class="dash-stat-num" id="kpi-revenue">₹0</div><div class="dash-stat-lbl">Booked Value (incl. GST)</div></div>
+        <div class="dash-stat-card"><div class="dash-stat-num" id="kpi-fleet" style="color: var(--accent-green);">0</div><div class="dash-stat-lbl">Machines Ready</div></div>
+        <div class="dash-stat-card"><div class="dash-stat-num" id="kpi-customers">0</div><div class="dash-stat-lbl">Registered Customers</div></div>
+      </div>
+
+      <div class="admin-tabs" id="admin-tabs">
+        <button class="category-pill active" data-tab="bookings"><i class="fa-solid fa-calendar-check"></i> Bookings</button>
+        <button class="category-pill" data-tab="inquiries"><i class="fa-solid fa-bolt"></i> Quote Leads</button>
+        <button class="category-pill" data-tab="fleet"><i class="fa-solid fa-truck-monster"></i> Live Fleet</button>
+        <button class="category-pill" data-tab="customers"><i class="fa-solid fa-users"></i> Customers</button>
+        <button class="category-pill" data-tab="system"><i class="fa-solid fa-gears"></i> System & Launch Checklist</button>
+      </div>
+
+      <div id="panel-bookings" class="admin-panel active">
+        <div class="admin-toolbar">
+          <input type="search" id="booking-search" class="form-control" placeholder="Search customer, machine, ID..." />
+          <select id="booking-filter" class="form-select">
+            <option value="">All statuses</option>
+            <option>Under Dispatch Review</option><option>Dispatched to Site</option><option>Active on Site</option><option>Completed</option><option>Cancelled</option>
+          </select>
+          <button type="button" id="export-csv-btn" class="btn btn-outline btn-sm"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+        </div>
+        <div class="admin-card-list" id="admin-bookings-list"></div>
+      </div>
+
+      <div id="panel-inquiries" class="admin-panel"><div class="admin-card-list" id="admin-inquiries-list"></div></div>
+      <div id="panel-fleet" class="admin-panel">
+        <div class="admin-toolbar" style="justify-content: space-between;">
+          <input type="search" id="fleet-search" class="form-control" placeholder="Search machines by name or category..." />
+          <button type="button" id="add-machine-btn" class="btn btn-primary btn-sm"><i class="fa-solid fa-plus"></i> Add New Machine</button>
+        </div>
+        <div class="admin-card-list" id="admin-fleet-list"></div>
+      </div>
+      <div id="panel-customers" class="admin-panel"><div class="admin-card-list" id="admin-users-list"></div></div>
+      <div id="panel-system" class="admin-panel"><div id="admin-system"></div></div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Machine Modal -->
+  <div class="modal-overlay" id="machine-editor-modal">
+    <div class="modal-container" style="max-width: 720px;">
+      <div class="modal-header">
+        <div>
+          <span class="badge badge-orange" style="margin-bottom: 0.35rem;"><i class="fa-solid fa-truck-monster"></i> Fleet Editor</span>
+          <h3 id="me-modal-title" style="font-size: 1.3rem; color: #FFFFFF;">Add New Machine</h3>
+        </div>
+        <button type="button" class="modal-close-btn" id="me-close-btn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <form id="machine-editor-form" style="display: flex; flex-direction: column; gap: 1rem;">
+          <input type="hidden" id="me-id" />
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.85rem;">
+            <div>
+              <label class="form-label">Machine Full Name *</label>
+              <input type="text" id="me-name" class="form-control" required placeholder="e.g. JCB 3DX Backhoe Loader" />
+            </div>
+            <div>
+              <label class="form-label">Short Display Name *</label>
+              <input type="text" id="me-short" class="form-control" required placeholder="e.g. JCB 3DX Backhoe" />
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.85rem;">
+            <div>
+              <label class="form-label">Category *</label>
+              <select id="me-category" class="form-select"></select>
+            </div>
+            <div>
+              <label class="form-label">Badge Label</label>
+              <input type="text" id="me-badge" class="form-control" placeholder="e.g. Heavy Duty / Popular" />
+            </div>
+            <div>
+              <label class="form-label">Fuel / Power Type</label>
+              <input type="text" id="me-fuel" class="form-control" placeholder="e.g. Diesel" />
+            </div>
+          </div>
+
+          <!-- Photo Upload + URL -->
+          <div style="background: rgba(10,22,38,0.65); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 1rem; display: grid; grid-template-columns: 110px 1fr; gap: 1rem; align-items: center;">
+            <img id="me-photo-preview" src="assets/images/excavator.jpg" alt="Preview" style="width: 110px; height: 80px; object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--border-medium);" />
+            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+              <label class="form-label" style="margin-bottom: 0;">Machine Photo (Upload JPG/PNG/WebP or enter path)</label>
+              <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
+                <input type="file" id="me-photo-file" accept="image/jpeg,image/png,image/webp" style="font-size: 0.8rem; color: var(--text-secondary);" />
+                <span id="me-upload-status" style="font-size: 0.78rem; color: var(--accent-yellow);"></span>
+              </div>
+              <input type="text" id="me-image" class="form-control" placeholder="assets/images/excavator.jpg" value="assets/images/excavator.jpg" />
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0.85rem;">
+            <div><label class="form-label">Daily Rate (₹) *</label><input type="number" id="me-daily" class="form-control" required min="1" /></div>
+            <div><label class="form-label">Weekly Rate (₹)</label><input type="number" id="me-weekly" class="form-control" min="0" /></div>
+            <div><label class="form-label">Monthly Rate (₹)</label><input type="number" id="me-monthly" class="form-control" min="0" /></div>
+            <div><label class="form-label">Deposit (₹)</label><input type="number" id="me-deposit" class="form-control" min="0" /></div>
+            <div><label class="form-label">Operator/Day (₹)</label><input type="number" id="me-operator" class="form-control" min="0" /></div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.85rem;">
+            <div>
+              <label class="form-label">Availability Status</label>
+              <select id="me-available" class="form-select">
+                <option value="true">Ready to Dispatch</option>
+                <option value="false">Currently On Site</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label">Expected Return Date (when On Site)</label>
+              <input type="date" id="me-return-date" class="form-control" />
+            </div>
+          </div>
+
+          <div>
+            <label class="form-label">Capacity Summary</label>
+            <input type="text" id="me-capacity" class="form-control" placeholder="e.g. 1.2 m³ Bucket | 21 Ton Operating Weight" />
+          </div>
+
+          <div>
+            <label class="form-label">Ideal Project Applications</label>
+            <input type="text" id="me-ideal" class="form-control" placeholder="e.g. Deep foundation trenching, site levelling..." />
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.85rem;">
+            <div>
+              <label class="form-label">Technical Specs (Key: Value per line)</label>
+              <textarea id="me-specs" class="form-control" rows="4" placeholder="Operating Weight: 21,500 kg&#10;Engine Power: 140 HP"></textarea>
+            </div>
+            <div>
+              <label class="form-label">Key Features (One per line)</label>
+              <textarea id="me-features" class="form-control" rows="4" placeholder="GPS telemetry installed&#10;Certified operator available"></textarea>
+            </div>
+          </div>
+
+          <div id="me-error" style="display: none; color: #FCA5A5; font-size: 0.85rem;"></div>
+          <div style="display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 0.25rem;">
+            <button type="button" class="btn btn-outline" id="me-cancel-btn">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="me-save-btn"><i class="fa-solid fa-floppy-disk"></i> Save Machine</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { authService } from './scripts/auth.js';
+    import { EQUIPMENT_DATA, EQUIPMENT_CATEGORIES } from './scripts/equipment-data.js';
+
+    let eventSource = null;
+    let bookings = [], inquiries = [], users = [], equipmentList = [...EQUIPMENT_DATA], fleet = {}, stats = null, system = null;
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    const inr = (n) => '₹' + Number(n || 0).toLocaleString('en-IN');
+
+    async function api(path, { method = 'GET', body } = {}) {
+      const headers = { Authorization: `Bearer ${authService.getToken() || ''}` };
+      if (body !== undefined) headers['Content-Type'] = 'application/json';
+      try {
+        const res = await fetch(path, { method, headers, body: body !== undefined ? JSON.stringify(body) : undefined });
+        let data = {};
+        try { data = await res.json(); } catch {}
+        if (res.status === 401 || res.status === 403) { showGate(); }
+        return { ok: res.ok, status: res.status, data };
+      } catch {
+        return { ok: false, status: 0, data: { message: 'Cannot reach server' } };
+      }
+    }
+
+    function toast(msg) {
+      let c = document.querySelector('.toast-container');
+      if (!c) { c = document.createElement('div'); c.className = 'toast-container'; document.body.appendChild(c); }
+      const t = document.createElement('div');
+      t.className = 'toast';
+      t.innerHTML = `<i class="fa-solid fa-bolt" style="color: var(--accent-yellow);"></i> <span>${esc(msg)}</span>`;
+      c.appendChild(t);
+      setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 3500);
+    }
+
+    function showGate() {
+      eventSource?.close();
+      $('admin-auth-gate').style.display = 'block';
+      $('admin-console-main').style.display = 'none';
+      $('admin-logout-btn').style.display = 'none';
+      $('admin-who').textContent = '';
+      $('admin-sse-pill').className = 'live-pill offline';
+      $('admin-sse-pill').innerHTML = '<span class="pulse-dot busy-dot"></span> Signed out';
+    }
+
+    async function boot() {
+      await authService.syncSession();
+      if (!authService.getToken() || !authService.isAdmin()) return showGate();
+      const s = await api('/api/admin/stats');
+      if (!s.ok) return showGate();
+
+      $('admin-auth-gate').style.display = 'none';
+      $('admin-console-main').style.display = 'block';
+      $('admin-logout-btn').style.display = 'inline-flex';
+      $('admin-who').textContent = `Signed in as ${authService.getCurrentUser().name}`;
+      await loadAll();
+      connectSSE();
+    }
+
+    async function loadAll() {
+      const [s, b, i, u, e, sys] = await Promise.all([
+        api('/api/admin/stats'),
+        api('/api/admin/bookings'),
+        api('/api/admin/inquiries'),
+        api('/api/admin/users'),
+        fetch('/api/equipment').then(r => r.json()).catch(() => ({})),
+        api('/api/admin/system')
+      ]);
+      stats = s.data.stats || null;
+      bookings = b.data.bookings || [];
+      inquiries = i.data.inquiries || [];
+      users = u.data.users || [];
+      if (Array.isArray(e.equipment) && e.equipment.length) equipmentList = e.equipment;
+      fleet = e.statuses || {};
+      system = sys.data.system || null;
+      renderAll();
+    }
+
+    async function refreshStats() {
+      const s = await api('/api/admin/stats');
+      if (s.ok) { stats = s.data.stats; renderKpis(); }
+    }
+
+    function connectSSE() {
+      eventSource?.close();
+      eventSource = new EventSource(`/api/realtime/events?token=${encodeURIComponent(authService.getToken())}`);
+      const pill = $('admin-sse-pill');
+      eventSource.addEventListener('connected', () => { pill.className = 'live-pill'; pill.innerHTML = '<span class="pulse-dot"></span> Realtime Live'; });
+      eventSource.addEventListener('admin_booking_created', (e) => {
+        const b = JSON.parse(e.data);
+        bookings = [b, ...bookings.filter(x => x.id !== b.id)];
+        renderBookings(); refreshStats();
+        toast(`New booking ${b.id}: ${b.equipmentName}`);
+      });
+      eventSource.addEventListener('admin_booking_updated', (e) => {
+        const b = JSON.parse(e.data);
+        bookings = bookings.map(x => x.id === b.id ? b : x);
+        renderBookings(); refreshStats();
+      });
+      eventSource.addEventListener('admin_inquiry_created', (e) => {
+        const inq = JSON.parse(e.data);
+        inquiries = [inq, ...inquiries.filter(x => x.id !== inq.id)];
+        renderInquiries(); refreshStats();
+        toast(`New lead: ${inq.name} (${inq.phone})`);
+      });
+      eventSource.addEventListener('admin_inquiry_updated', (e) => {
+        const inq = JSON.parse(e.data);
+        inquiries = inquiries.map(x => x.id === inq.id ? inq : x);
+        renderInquiries(); refreshStats();
+      });
+      eventSource.addEventListener('equipment_updated', (e) => {
+        const eq = JSON.parse(e.data);
+        fleet[eq.id] = eq;
+        equipmentList = equipmentList.map(item => item.id === eq.id ? { ...item, available: eq.available, expectedReturnDate: eq.expectedReturnDate || '' } : item);
+        renderFleet(); refreshStats();
+      });
+      eventSource.addEventListener('fleet_changed', (e) => {
+        const payload = JSON.parse(e.data);
+        if (Array.isArray(payload.equipment)) equipmentList = payload.equipment;
+        renderFleet(); refreshStats();
+      });
+      eventSource.onerror = () => { pill.className = 'live-pill offline'; pill.innerHTML = '<span class="pulse-dot busy-dot"></span> Reconnecting...'; };
+    }
+
+    function renderAll() { renderKpis(); renderBookings(); renderInquiries(); renderFleet(); renderUsers(); renderSystem(); }
+
+    function renderKpis() {
+      if (!stats) return;
+      $('kpi-active').textContent = stats.activeBookings;
+      $('kpi-leads').textContent = stats.newLeads;
+      $('kpi-revenue').textContent = inr(stats.revenueBooked);
+      $('kpi-fleet').textContent = `${stats.fleetReady}/${stats.fleetTotal}`;
+      $('kpi-customers').textContent = stats.customers;
+    }
+
+    const badgeFor = (s) => s === 'Active on Site' ? 'badge-green' : s === 'Completed' ? 'badge-blue' : s === 'Cancelled' ? 'badge-orange' : 'badge-yellow';
+
+    function filteredBookings() {
+      const q = $('booking-search').value.trim().toLowerCase();
+      const st = $('booking-filter').value;
+      return bookings.filter(b =>
+        (!st || b.status === st) &&
+        (!q || [b.id, b.userName, b.userEmail, b.userPhone, b.equipmentName, b.zone].some(v => String(v || '').toLowerCase().includes(q)))
+      );
+    }
+
+    function renderBookings() {
+      const list = $('admin-bookings-list');
+      const rows = filteredBookings();
+      list.innerHTML = rows.length ? rows.map(b => {
+        const digits = String(b.userPhone || '').replace(/\D/g, '').slice(-10);
+        return `
+        <div class="admin-row-card">
+          <div>
+            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.3rem;">
+              <span class="badge ${badgeFor(b.status)}">${esc(b.status)}</span>
+              <span style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-muted);">${esc(b.id)}</span>
+              <span style="font-size: 0.75rem; color: var(--text-muted);">${b.createdAt ? new Date(b.createdAt).toLocaleString('en-IN') : ''}</span>
+            </div>
+            <h4 style="font-size: 1rem; margin-bottom: 0.2rem;">${esc(b.equipmentName)}</h4>
+            <div style="font-size: 0.82rem; color: var(--text-secondary);">
+              <strong>${esc(b.userName || 'Customer')}</strong> ${esc(b.userPhone || '')} • ${esc(b.zone)} • ${Number(b.durationDays) || 1} day(s) • ${b.operatorIncluded ? 'With operator' : 'Self-operated'} • <strong style="color: var(--accent-yellow);">${inr(b.totalAmount)}</strong>
+              ${b.endDate ? ` • Expected Return: <strong>${esc(b.endDate)}</strong>` : ''}
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+            ${digits.length === 10 ? `<a class="btn btn-whatsapp btn-sm" target="_blank" rel="noopener" href="https://wa.me/91${digits}?text=${encodeURIComponent('Hello ' + (b.userName || '') + ', this is MARS Equipment\'s Chennai regarding booking ' + b.id)}"><i class="fa-brands fa-whatsapp"></i></a>` : ''}
+            <a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="invoice.html?id=${encodeURIComponent(b.id)}"><i class="fa-solid fa-file-invoice"></i></a>
+            <input type="date" class="form-control booking-return-input" data-id="${esc(b.id)}" value="${esc(b.endDate || '')}" title="Expected Return Date" style="width: auto; padding: 0.4rem 0.6rem; font-size: 0.8rem;" />
+            <select class="form-select admin-select booking-status-select" data-id="${esc(b.id)}">
+              ${['Under Dispatch Review', 'Dispatched to Site', 'Active on Site', 'Completed', 'Cancelled'].map(st => `<option ${b.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+            </select>
+          </div>
+        </div>`;
+      }).join('') : '<p style="color: var(--text-muted);">No bookings match.</p>';
+
+      list.querySelectorAll('.booking-status-select').forEach(sel => sel.addEventListener('change', async (e) => {
+        const id = e.target.dataset.id;
+        const r = await api(`/api/admin/bookings/${encodeURIComponent(id)}`, { method: 'PATCH', body: { status: e.target.value } });
+        toast(r.ok ? `${id} → ${e.target.value}` : (r.data.message || 'Update failed'));
+      }));
+
+      list.querySelectorAll('.booking-return-input').forEach(inp => inp.addEventListener('change', async (e) => {
+        const id = e.target.dataset.id;
+        const r = await api(`/api/admin/bookings/${encodeURIComponent(id)}`, { method: 'PATCH', body: { endDate: e.target.value } });
+        toast(r.ok ? `${id} return date → ${e.target.value || 'Cleared'}` : (r.data.message || 'Update failed'));
+      }));
+    }
+
+    function renderInquiries() {
+      const list = $('admin-inquiries-list');
+      list.innerHTML = inquiries.length ? inquiries.map(i => {
+        const digits = String(i.phone || '').replace(/\D/g, '').slice(-10);
+        return `
+        <div class="admin-row-card">
+          <div>
+            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.3rem;">
+              <span class="badge ${i.status === 'New Lead' ? 'badge-orange' : i.status === 'Converted' ? 'badge-green' : 'badge-blue'}">${esc(i.status)}</span>
+              <span style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-muted);">${esc(i.id)}</span>
+              <span style="font-size: 0.75rem; color: var(--text-muted);">${i.createdAt ? new Date(i.createdAt).toLocaleString('en-IN') : ''}</span>
+            </div>
+            <h4 style="font-size: 1rem; margin-bottom: 0.2rem;">${esc(i.name)} (${esc(i.phone)}) — ${esc(i.equipmentName)}</h4>
+            <div style="font-size: 0.82rem; color: var(--text-secondary);">${esc(i.zone)} (${esc(i.site)}) • ${Number(i.durationDays) || 1} day(s) • Est. ${inr(i.totalAmount)}</div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;">
+            ${digits.length === 10 ? `<a href="https://wa.me/91${digits}" target="_blank" rel="noopener" class="btn btn-whatsapp btn-sm"><i class="fa-brands fa-whatsapp"></i> Chat</a><a href="tel:+91${digits}" class="btn btn-outline btn-sm"><i class="fa-solid fa-phone"></i></a>` : ''}
+            <select class="form-select admin-select inquiry-status-select" data-id="${esc(i.id)}">
+              ${['New Lead', 'Contacted', 'Converted', 'Closed'].map(st => `<option ${i.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+            </select>
+          </div>
+        </div>`;
+      }).join('') : '<p style="color: var(--text-muted);">No quote leads yet.</p>';
+
+      list.querySelectorAll('.inquiry-status-select').forEach(sel => sel.addEventListener('change', async (e) => {
+        const id = e.target.dataset.id;
+        const r = await api(`/api/admin/inquiries/${encodeURIComponent(id)}`, { method: 'PATCH', body: { status: e.target.value } });
+        toast(r.ok ? `${id} → ${e.target.value}` : (r.data.message || 'Update failed'));
+      }));
+    }
+
+    function renderFleet() {
+      const list = $('admin-fleet-list');
+      const q = ($('fleet-search')?.value || '').trim().toLowerCase();
+      const rows = equipmentList.filter(eq =>
+        !q || [eq.name, eq.shortName, eq.categoryLabel, eq.capacity].some(v => String(v || '').toLowerCase().includes(q))
+      );
+
+      list.innerHTML = rows.length ? rows.map(eq => {
+        const ready = (fleet[eq.id]?.available ?? eq.available) !== false;
+        const retDate = fleet[eq.id]?.expectedReturnDate ?? eq.expectedReturnDate ?? '';
+        return `
+        <div class="admin-row-card">
+          <div style="display: flex; align-items: center; gap: 1rem; flex: 1; min-width: 260px;">
+            <img src="${esc(eq.image)}" alt="${esc(eq.shortName)}" style="width: 72px; height: 54px; object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); flex-shrink: 0;" />
+            <div>
+              <h4 style="font-size: 1rem; margin-bottom: 0.2rem;">${esc(eq.name)}</h4>
+              <div style="font-size: 0.82rem; color: var(--text-secondary);">
+                ${esc(eq.categoryLabel)} • ${inr(eq.dailyRate)}/day • Deposit ${inr(eq.deposit)}
+                ${!ready && retDate ? ` • <strong style="color: var(--accent-yellow);">Expected Back: ${esc(retDate)}</strong>` : ''}
+              </div>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap;">
+            <span class="badge ${ready ? 'badge-green' : 'badge-yellow'}">${ready ? 'Ready to Dispatch' : 'On Site'}</span>
+            <input type="date" class="form-control fleet-return-input" data-id="${esc(eq.id)}" value="${esc(retDate)}" title="Expected Return Date" style="width: auto; padding: 0.4rem 0.6rem; font-size: 0.8rem;" />
+            <button type="button" class="btn ${ready ? 'btn-outline' : 'btn-primary'} btn-sm fleet-toggle-btn" data-id="${esc(eq.id)}" data-next="${!ready}">${ready ? 'Mark On Site' : 'Mark Ready'}</button>
+            <button type="button" class="btn btn-outline btn-sm fleet-edit-btn" data-id="${esc(eq.id)}" title="Edit Machine & Photo"><i class="fa-solid fa-pen-to-square"></i> Edit</button>
+            <button type="button" class="btn btn-outline btn-sm fleet-del-btn" data-id="${esc(eq.id)}" data-name="${esc(eq.shortName)}" style="color: #F87171;" title="Remove Machine"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        </div>`;
+      }).join('') : '<p style="color: var(--text-muted);">No machines match.</p>';
+
+      list.querySelectorAll('.fleet-toggle-btn').forEach(btn => btn.addEventListener('click', async (e) => {
+        const id = e.currentTarget.dataset.id;
+        const available = e.currentTarget.dataset.next === 'true';
+        const r = await api(`/api/admin/equipment/${encodeURIComponent(id)}`, { method: 'PATCH', body: { available } });
+        if (r.ok) {
+          fleet[id] = { ...(fleet[id] || {}), available };
+          equipmentList = equipmentList.map(x => x.id === id ? { ...x, available } : x);
+          renderFleet(); refreshStats(); toast('Live availability updated on the website');
+        }
+      }));
+
+      list.querySelectorAll('.fleet-return-input').forEach(inp => inp.addEventListener('change', async (e) => {
+        const id = e.target.dataset.id;
+        const expectedReturnDate = e.target.value;
+        const r = await api(`/api/admin/equipment/${encodeURIComponent(id)}`, { method: 'PATCH', body: { expectedReturnDate } });
+        if (r.ok) {
+          fleet[id] = { ...(fleet[id] || {}), expectedReturnDate };
+          equipmentList = equipmentList.map(x => x.id === id ? { ...x, expectedReturnDate } : x);
+          renderFleet(); toast(`Return date updated → ${expectedReturnDate || 'Cleared'}`);
+        }
+      }));
+
+      list.querySelectorAll('.fleet-edit-btn').forEach(btn => btn.addEventListener('click', (e) => {
+        const eq = equipmentList.find(x => x.id === e.currentTarget.dataset.id);
+        if (eq) openMachineEditor(eq);
+      }));
+
+      list.querySelectorAll('.fleet-del-btn').forEach(btn => btn.addEventListener('click', async (e) => {
+        const { id, name } = e.currentTarget.dataset;
+        if (!confirm(`Remove "${name}" from the website fleet?`)) return;
+        const r = await api(`/api/admin/equipment/${encodeURIComponent(id)}`, { method: 'DELETE' });
+        if (r.ok) {
+          equipmentList = equipmentList.filter(x => x.id !== id);
+          delete fleet[id];
+          renderFleet(); refreshStats(); toast(`Removed ${name}`);
+        } else {
+          toast(r.data.message || 'Could not remove machine');
+        }
+      }));
+    }
+
+    function openMachineEditor(eq = null) {
+      const catSel = $('me-category');
+      catSel.innerHTML = EQUIPMENT_CATEGORIES.filter(c => c.id !== 'all').map(c =>
+        `<option value="${esc(c.id)}">${esc(c.name)}</option>`
+      ).join('');
+
+      $('me-modal-title').textContent = eq ? `Edit ${eq.shortName}` : 'Add New Machine';
+      $('me-id').value = eq ? eq.id : '';
+      $('me-name').value = eq ? eq.name : '';
+      $('me-short').value = eq ? eq.shortName : '';
+      catSel.value = eq ? eq.category : 'earthmoving';
+      $('me-badge').value = eq ? (eq.badge || '') : 'Ready Stock';
+      $('me-fuel').value = eq ? (eq.fuelType || '') : 'Diesel';
+      $('me-image').value = eq ? (eq.image || 'assets/images/excavator.jpg') : 'assets/images/excavator.jpg';
+      $('me-photo-preview').src = $('me-image').value;
+      $('me-photo-file').value = '';
+      $('me-upload-status').textContent = '';
+      $('me-daily').value = eq ? eq.dailyRate : '';
+      $('me-weekly').value = eq ? (eq.weeklyRate || '') : '';
+      $('me-monthly').value = eq ? (eq.monthlyRate || '') : '';
+      $('me-deposit').value = eq ? (eq.deposit || '') : 10000;
+      $('me-operator').value = eq ? (eq.operatorRatePerDay || '') : 800;
+      $('me-available').value = String(eq ? eq.available !== false : true);
+      $('me-return-date').value = eq ? (eq.expectedReturnDate || '') : '';
+      $('me-capacity').value = eq ? (eq.capacity || '') : '';
+      $('me-ideal').value = eq ? (eq.idealFor || '') : '';
+      $('me-specs').value = eq?.specs ? Object.entries(eq.specs).map(([k, v]) => `${k}: ${v}`).join('\n') : '';
+      $('me-features').value = Array.isArray(eq?.features) ? eq.features.join('\n') : '';
+      $('me-error').style.display = 'none';
+      $('machine-editor-modal').classList.add('active');
+    }
+
+    function renderUsers() {
+      const list = $('admin-users-list');
+      list.innerHTML = users.map(u => `
+        <div class="admin-row-card">
+          <div>
+            <h4 style="font-size: 1rem; margin-bottom: 0.2rem;">${esc(u.name)} <span style="font-size: 0.8rem; color: var(--accent-yellow);">@${esc(u.username)}</span></h4>
+            <div style="font-size: 0.82rem; color: var(--text-secondary);">${esc(u.email)} • ${esc(u.phone || '—')} • ${esc(u.company || 'Individual')} • ${u.bookingCount} booking(s) • joined ${u.createdAt ? new Date(u.createdAt).toLocaleDateString('en-IN') : ''}</div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 0.6rem;">
+            <span class="badge ${u.role === 'admin' ? 'badge-orange' : (u.disabled ? 'badge-yellow' : 'badge-green')}">${u.role === 'admin' ? 'Admin' : (u.disabled ? 'Suspended' : 'Active')}</span>
+            ${u.role !== 'admin' ? `<button type="button" class="btn btn-outline btn-sm user-toggle-btn" data-id="${esc(u.id)}" data-disable="${!u.disabled}">${u.disabled ? 'Reactivate' : 'Suspend'}</button>` : ''}
+          </div>
+        </div>`).join('') || '<p style="color: var(--text-muted);">No users yet.</p>';
+
+      list.querySelectorAll('.user-toggle-btn').forEach(btn => btn.addEventListener('click', async (e) => {
+        const id = e.currentTarget.dataset.id;
+        const disabled = e.currentTarget.dataset.disable === 'true';
+        if (disabled && !confirm('Suspend this customer? They will be signed out and unable to log in.')) return;
+        const r = await api(`/api/admin/users/${encodeURIComponent(id)}`, { method: 'PATCH', body: { disabled } });
+        if (r.ok) { users = users.map(u => u.id === id ? { ...u, disabled } : u); renderUsers(); toast(disabled ? 'Customer suspended' : 'Customer reactivated'); }
+      }));
+    }
+
+    function renderSystem() {
+      if (!system) { $('admin-system').innerHTML = ''; return; }
+      const row = (ok, label, hint) => `
+        <div class="check-row">
+          <div><strong>${label}</strong><div style="font-size: 0.8rem; color: var(--text-secondary);">${hint}</div></div>
+          <span class="badge ${ok ? 'badge-green' : 'badge-yellow'}">${ok ? 'OK' : 'Action needed'}</span>
+        </div>`;
+      const prod = system.nodeEnv === 'production';
+      $('admin-system').innerHTML = `
+        <div class="admin-card-list" style="margin-bottom: 1.5rem;">
+          ${row(system.emailLive, 'Real Email OTP (SMTP)', system.emailLive ? 'Verification emails are delivered to customers.' : 'Set SMTP_USER and SMTP_PASS (Gmail App Password) in your environment variables.')}
+          ${row(system.smsLive, 'Real SMS OTP (Fast2SMS / Twilio)', system.smsLive ? 'Mobile OTP delivered by SMS.' : 'Optional. Without it, only email OTP is required in production.')}
+          ${row(prod, 'Production mode', prod ? 'NODE_ENV=production (demo accounts removed, OTPs never shown on screen).' : 'Set NODE_ENV=production on the live server.')}
+          ${row(!system.devOtpOnScreen, 'OTP codes hidden from screen', system.devOtpOnScreen ? 'Developer mode shows test codes on screen. Disabled automatically in production.' : 'Codes are only delivered by email/SMS.')}
+          ${row(Boolean(system.adminEmail), 'Booking alert email', system.adminEmail ? `New bookings & leads are emailed to ${esc(system.adminEmail)}.` : 'Set ADMIN_EMAIL to receive new booking and lead emails.')}
+          ${row(Boolean(system.siteUrl), 'Site URL (SEO / sitemap)', system.siteUrl ? esc(system.siteUrl) : 'Set SITE_URL to your domain, e.g. https://yourdomain.com')}
+        </div>
+        <div style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 0.75rem;">Server uptime ${Math.round(system.uptimeSeconds / 60)} min • ${system.realtimeClients} live connection(s)</div>
+        <h4 style="margin-bottom: 0.6rem;">Recent OTP / email deliveries</h4>
+        <div style="overflow-x: auto; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm);">
+          <table class="log-table">
+            <thead><tr><th>Time</th><th>Type</th><th>Email</th><th>Email sent</th><th>SMS sent</th></tr></thead>
+            <tbody>${(system.deliveryLogs || []).map(l => `
+              <tr><td>${new Date(l.timestamp).toLocaleString('en-IN')}</td><td>${esc(l.type)}</td><td>${esc(l.email || '')}</td>
+              <td>${l.emailDelivered ? '✅' : '❌'}</td><td>${l.phoneDelivered === null || l.phoneDelivered === undefined ? '—' : (l.phoneDelivered ? '✅' : '❌')}</td></tr>`).join('') || '<tr><td colspan="5" style="color: var(--text-muted);">No deliveries yet.</td></tr>'}
+            </tbody>
+          </table>
+        </div>`;
+    }
+
+    // ----- UI events -----
+    $('admin-tabs').addEventListener('click', (e) => {
+      const tab = e.target.closest('.category-pill');
+      if (!tab) return;
+      document.querySelectorAll('#admin-tabs .category-pill').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.admin-panel').forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      $(`panel-${tab.dataset.tab}`).classList.add('active');
+      if (tab.dataset.tab === 'system') api('/api/admin/system').then(r => { if (r.ok) { system = r.data.system; renderSystem(); } });
+    });
+
+    $('booking-search').addEventListener('input', renderBookings);
+    $('booking-filter').addEventListener('change', renderBookings);
+    $('fleet-search')?.addEventListener('input', renderFleet);
+    $('add-machine-btn')?.addEventListener('click', () => openMachineEditor(null));
+    $('me-close-btn')?.addEventListener('click', () => $('machine-editor-modal').classList.remove('active'));
+    $('me-cancel-btn')?.addEventListener('click', () => $('machine-editor-modal').classList.remove('active'));
+    $('me-image')?.addEventListener('input', (e) => { if (e.target.value) $('me-photo-preview').src = e.target.value; });
+
+    $('me-photo-file')?.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (file.size > 5 * 1024 * 1024) {
+        $('me-upload-status').textContent = 'Max 5 MB';
+        return;
+      }
+      $('me-upload-status').textContent = 'Uploading...';
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const r = await api('/api/admin/upload', { method: 'POST', body: { dataUrl: reader.result } });
+        if (r.ok && r.data.url) {
+          $('me-image').value = r.data.url;
+          $('me-photo-preview').src = r.data.url;
+          $('me-upload-status').textContent = 'Uploaded ✓';
+        } else {
+          $('me-upload-status').textContent = r.data?.message || 'Upload failed';
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+
+    $('machine-editor-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const err = $('me-error');
+      err.style.display = 'none';
+      const id = $('me-id').value;
+      const specs = {};
+      $('me-specs').value.split('\n').forEach(line => {
+        const idx = line.indexOf(':');
+        if (idx > 0) {
+          const k = line.slice(0, idx).trim();
+          const v = line.slice(idx + 1).trim();
+          if (k && v) specs[k] = v;
+        }
+      });
+      const features = $('me-features').value.split('\n').map(s => s.trim()).filter(Boolean);
+      const body = {
+        name: $('me-name').value.trim(),
+        shortName: $('me-short').value.trim(),
+        category: $('me-category').value,
+        badge: $('me-badge').value.trim(),
+        fuelType: $('me-fuel').value.trim(),
+        image: $('me-image').value.trim(),
+        dailyRate: Number($('me-daily').value),
+        weeklyRate: $('me-weekly').value ? Number($('me-weekly').value) : undefined,
+        monthlyRate: $('me-monthly').value ? Number($('me-monthly').value) : undefined,
+        deposit: $('me-deposit').value ? Number($('me-deposit').value) : undefined,
+        operatorRatePerDay: $('me-operator').value ? Number($('me-operator').value) : undefined,
+        available: $('me-available').value === 'true',
+        expectedReturnDate: $('me-return-date').value,
+        capacity: $('me-capacity').value.trim(),
+        idealFor: $('me-ideal').value.trim(),
+        specs,
+        features
+      };
+
+      const btn = $('me-save-btn');
+      btn.disabled = true;
+      const r = await api(id ? `/api/admin/equipment/${encodeURIComponent(id)}` : '/api/admin/equipment', {
+        method: id ? 'PUT' : 'POST',
+        body
+      });
+      btn.disabled = false;
+      if (!r.ok) {
+        err.textContent = r.data?.message || 'Could not save machine.';
+        err.style.display = 'block';
+        return;
+      }
+      if (id) {
+        equipmentList = equipmentList.map(x => x.id === id ? r.data.item : x);
+      } else {
+        equipmentList = [...equipmentList, r.data.item];
+      }
+      $('machine-editor-modal').classList.remove('active');
+      renderFleet();
+      refreshStats();
+      toast(id ? 'Machine updated live!' : 'New machine added to live website!');
+    });
+
+    $('export-csv-btn').addEventListener('click', () => {
+      const cols = ['Booking ID', 'Created', 'Customer', 'Phone', 'Email', 'Machine', 'Zone', 'Days', 'Operator', 'Total (INR)', 'Status'];
+      const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const lines = [cols.map(q).join(',')];
+      for (const b of filteredBookings()) {
+        lines.push([b.id, b.createdAt, b.userName, b.userPhone, b.userEmail, b.equipmentName, b.zone, b.durationDays, b.operatorIncluded ? 'Yes' : 'No', b.totalAmount, b.status].map(q).join(','));
+      }
+      const blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `mars-bookings-${new Date().toISOString().split('T')[0]}.csv`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    $('admin-login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const err = $('admin-login-error');
+      err.style.display = 'none';
+      const res = await authService.login($('admin-user').value.trim(), $('admin-pass').value);
+      if (!res.success) { err.textContent = res.message; err.style.display = 'block'; return; }
+      if (res.user.role !== 'admin') {
+        await authService.logout();
+        err.textContent = 'This account is not an administrator. Customers can sign in on the main website.';
+        err.style.display = 'block';
+        return;
+      }
+      $('admin-pass').value = '';
+      boot();
+    });
+
+    $('admin-logout-btn').addEventListener('click', async () => { await authService.logout(); showGate(); });
+
+    boot();
+  </script>
+</body>
+</html>

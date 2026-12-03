@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register New Account & Dual OTP Verification | MARS Equipment's Chennai</title>
+  <meta name="description" content="Register an official contractor account with MARS Equipment's Chennai. Verify with Email & Mobile OTP for fast machinery dispatch." />
+  
+  <link rel="icon" type="image/jpeg" href="assets/images/logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  
+  <link rel="stylesheet" href="styles/main.css?v=2.3" />
+  <link rel="stylesheet" href="styles/auth.css?v=2.3" />
+</head>
+<body>
+
+  <div class="auth-page-wrapper">
+    <div class="auth-container">
+      
+      <!-- Left Sidebar: Brand Highlights -->
+      <div class="auth-sidebar">
+        <div>
+          <a href="index.html" class="auth-sidebar-brand">
+            <img src="assets/images/logo.jpg" alt="MARS Equipment's Chennai Logo" class="brand-logo-img" width="48" height="48" style="width: 48px; height: 48px; border-radius: 50%; object-fit: contain; flex-shrink: 0;" />
+            <div class="logo-text">
+              <span class="logo-name">MARS <span class="highlight-text">EQUIPMENT'S</span></span>
+              <span class="logo-tagline">Chennai • Since 2007</span>
+            </div>
+          </a>
+
+          <h3 style="font-size: 1.4rem; color: #FFFFFF; margin-bottom: 0.75rem;">Create Your Contractor Account</h3>
+          <p style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 2rem;">
+            Join over 850+ builders and contractors in Chennai enjoying priority equipment dispatch, verified machinery fitness, and transparent 18% GST input tax invoices.
+          </p>
+
+          <div class="auth-sidebar-body">
+            <div class="auth-benefit-item">
+              <div class="auth-benefit-icon"><i class="fa-solid fa-truck-fast"></i></div>
+              <div>
+                <h4 class="auth-benefit-title">Priority 45-Min Dispatch</h4>
+                <p class="auth-benefit-sub">Fast-track machinery mobilization from our Saligramam hub across Chennai.</p>
+              </div>
+            </div>
+
+            <div class="auth-benefit-item">
+              <div class="auth-benefit-icon"><i class="fa-solid fa-shield-halved"></i></div>
+              <div>
+                <h4 class="auth-benefit-title">Dual OTP Security</h4>
+                <p class="auth-benefit-sub">Your site orders and invoices are secured with Email and Mobile OTP verification.</p>
+              </div>
+            </div>
+
+            <div class="auth-benefit-item">
+              <div class="auth-benefit-icon"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+              <div>
+                <h4 class="auth-benefit-title">Corporate GST Billing</h4>
+                <p class="auth-benefit-sub">Instant downloadable tax invoices for direct Input Tax Credit claims.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="auth-sidebar-footer">
+          <span><i class="fa-solid fa-lock"></i> 256-Bit SSL Encrypted • MARS Equipment's Chennai</span>
+        </div>
+      </div>
+
+      <!-- Right Pane: Registration & OTP Form -->
+      <div class="auth-form-pane">
+        
+        <!-- STEP 1: Details Entry -->
+        <div id="register-step-1">
+          <div class="auth-form-header">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+              <span class="badge badge-orange"><i class="fa-solid fa-user-plus"></i> Step 1 of 2</span>
+              <a href="index.html" style="font-size: 0.82rem; color: var(--accent-yellow);"><i class="fa-solid fa-arrow-left"></i> Back to Site</a>
+            </div>
+            <h2 class="auth-title">Register Account</h2>
+            <p class="auth-subtitle">Enter your details to generate your Dual Email & Mobile OTPs.</p>
+          </div>
+
+          <form id="register-form" style="display: flex; flex-direction: column; gap: 1rem;">
+            <div>
+              <label class="form-label"><i class="fa-solid fa-user"></i> Full Name *</label>
+              <input type="text" id="reg-name" class="form-control" required placeholder="e.g. Ramesh Kumar" />
+            </div>
+
+            <div class="auth-form-grid-2">
+              <div>
+                <label class="form-label"><i class="fa-solid fa-at"></i> Username *</label>
+                <input type="text" id="reg-username" class="form-control" required minlength="4" placeholder="e.g. ramesh_infra" />
+              </div>
+              <div>
+                <label class="form-label"><i class="fa-solid fa-phone"></i> Mobile Phone *</label>
+                <input type="tel" id="reg-phone" class="form-control" required placeholder="+91 97507 77577" />
+              </div>
+            </div>
+
+            <div>
+              <label class="form-label"><i class="fa-solid fa-envelope"></i> Email Address *</label>
+              <input type="email" id="reg-email" class="form-control" required placeholder="e.g. ramesh.infra@gmail.com" />
+            </div>
+
+            <div class="auth-form-grid-2">
+              <div>
+                <label class="form-label"><i class="fa-solid fa-building"></i> Company Name (Optional)</label>
+                <input type="text" id="reg-company" class="form-control" placeholder="e.g. Ramesh Infra Pvt Ltd" />
+              </div>
+              <div>
+                <label class="form-label"><i class="fa-solid fa-receipt"></i> GSTIN (Optional)</label>
+                <input type="text" id="reg-gstin" class="form-control" placeholder="e.g. 33AABCR1234F1Z5" />
+              </div>
+            </div>
+
+            <div>
+              <label class="form-label"><i class="fa-solid fa-key"></i> Password *</label>
+              <div class="password-input-wrap">
+                <input type="password" id="reg-password" class="form-control" required minlength="8" placeholder="Create strong password" style="padding-right: 2.5rem;" />
+                <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('reg-password', this)">
+                  <i class="fa-solid fa-eye"></i>
+                </button>
+              </div>
+              <div class="password-strength-wrap">
+                <div class="strength-bar"><div class="strength-fill" id="strength-fill"></div></div>
+                <div class="strength-text" id="strength-text">Minimum 8 characters with letters and numbers</div>
+              </div>
+            </div>
+
+            <div id="reg-error-msg" style="display: none; padding: 0.75rem 1rem; background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); border-radius: var(--radius-sm); color: #FCA5A5; font-size: 0.85rem;"></div>
+
+            <button type="submit" class="btn btn-primary" style="margin-top: 0.5rem; padding: 0.85rem; font-size: 1rem;">
+              <i class="fa-solid fa-paper-plane"></i> Send Dual Verification OTPs
+            </button>
+
+            <div style="text-align: center; font-size: 0.88rem; color: var(--text-secondary); margin-top: 0.5rem;">
+              Already have an account? <a href="login.html" style="color: var(--accent-yellow); font-weight: 700;">Sign In</a>
+            </div>
+          </form>
+        </div>
+
+        <!-- STEP 2: Dual OTP Verification Screen -->
+        <div id="register-step-2" style="display: none;">
+          <div class="auth-form-header">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+              <span class="badge badge-yellow"><i class="fa-solid fa-shield-check"></i> Step 2 of 2: Dual OTP Verification</span>
+              <button type="button" onclick="goToStep1()" style="font-size: 0.82rem; color: var(--text-muted); cursor: pointer;"><i class="fa-solid fa-pen-to-square"></i> Edit Info</button>
+            </div>
+            <h2 class="auth-title">Verify OTP Codes</h2>
+            <p class="auth-subtitle">Enter the 6-digit code(s) we just sent to verify your account.</p>
+          </div>
+
+          <form id="otp-verify-form" style="display: flex; flex-direction: column; gap: 1.25rem;">
+            
+            <!-- Box 1: Email OTP -->
+            <div class="otp-section-box">
+              <div class="otp-box-header">
+                <span class="otp-box-title"><i class="fa-solid fa-envelope" style="color: #38BDF8;"></i> 1. Email Verification Code</span>
+                <span id="display-reg-email" style="font-size: 0.78rem; color: var(--text-muted);">email@example.com</span>
+              </div>
+              <div class="otp-inputs-grid" id="email-otp-grid">
+                <input type="text" maxlength="1" class="otp-digit-input email-otp-input" data-index="0" inputmode="numeric" />
+                <input type="text" maxlength="1" class="otp-digit-input email-otp-input" data-index="1" inputmode="numeric" />
+                <input type="text" maxlength="1" class="otp-digit-input email-otp-input" data-index="2" inputmode="numeric" />
+                <input type="text" maxlength="1" class="otp-digit-input email-otp-input" data-index="3" inputmode="numeric" />
+                <input type="text" maxlength="1" class="otp-digit-input email-otp-input" data-index="4" inputmode="numeric" />
+                <input type="text" maxlength="1" class="otp-digit-input email-otp-input" data-index="5" inputmode="numeric" />
+              </div>
+            </div>
+
+            <!-- Box 2: Phone SMS OTP -->
+            <div class="otp-section-box" id="phone-otp-box">
+              <div class="otp-box-header">
+                <span class="otp-box-title"><i class="fa-solid fa-mobile-screen" style="color: #4ADE80;"></i> 2. Phone SMS / WhatsApp Code</span>
+                <span id="display-reg-phone" style="font-size: 0.78rem; color: var(--text-muted);">+91 97507 77577</span>
+              </div>
+              <div class="otp-inputs-grid" id="phone-otp-grid">
+                <input type="text" maxlength="1" class="otp-digit-input phone-otp-input" data-index="0" inputmode="numeric" />
+                <input type="text" maxlength="1" class="otp-digit-input phone-otp-input" data-index="1" inputmode="numeric" />
+                <input type="text" maxlength="1" class="otp-digit-input phone-otp-input" data-index="2" inputmode="numeric" />
+                <input type="text" maxlength="1" class="otp-digit-input phone-otp-input" data-index="3" inputmode="numeric" />
+                <input type="text" maxlength="1" class="otp-digit-input phone-otp-input" data-index="4" inputmode="numeric" />
+                <input type="text" maxlength="1" class="otp-digit-input phone-otp-input" data-index="5" inputmode="numeric" />
+              </div>
+            </div>
+
+            <div class="otp-meta-row">
+              <span>Time remaining: <strong id="otp-timer-count" style="color: var(--accent-yellow);">05:00</strong></span>
+              <button type="button" class="resend-btn" id="resend-otps-btn" onclick="resendOtps()">
+                <i class="fa-solid fa-rotate-right"></i> Resend Codes
+              </button>
+            </div>
+
+            <div id="otp-error-msg" style="display: none; padding: 0.75rem 1rem; background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); border-radius: var(--radius-sm); color: #FCA5A5; font-size: 0.85rem;"></div>
+
+            <button type="submit" class="btn btn-primary" style="padding: 0.85rem; font-size: 1rem;">
+              <i class="fa-solid fa-circle-check"></i> Verify & Complete Registration
+            </button>
+          </form>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    window.togglePasswordVisibility = function(id, btn) {
+      const input = document.getElementById(id);
+      if (input.type === 'password') {
+        input.type = 'text';
+        btn.innerHTML = '<i class="fa-solid fa-eye-slash"></i>';
+      } else {
+        input.type = 'password';
+        btn.innerHTML = '<i class="fa-solid fa-eye"></i>';
+      }
+    };
+
+    if (window.location.protocol === 'file:') {
+      document.addEventListener('DOMContentLoaded', () => {
+        const errBox = document.getElementById('reg-error-msg');
+        if (errBox) {
+          errBox.textContent = 'Opened via file:// — start the server ("npm start") and open http://localhost:3000/register.html for registration & Dual OTP.';
+          errBox.style.display = 'block';
+        }
+        document.getElementById('register-form')?.addEventListener('submit', (e) => e.preventDefault());
+      });
+    }
+  </script>
+
+  <script type="module">
+    import { authService } from './scripts/auth.js';
+
+    let timerInterval = null;
+
+    // Password strength check
+    const pwdInput = document.getElementById('reg-password');
+    const fill = document.getElementById('strength-fill');
+    const text = document.getElementById('strength-text');
+
+    if (pwdInput) {
+      pwdInput.addEventListener('input', (e) => {
+        const val = e.target.value;
+        let score = 0;
+        if (val.length >= 8) score++;
+        if (/[A-Z]/.test(val) || /[0-9]/.test(val)) score++;
+        if (/[^A-Za-z0-9]/.test(val)) score++;
+
+        if (val.length === 0) {
+          fill.style.width = '0%';
+          fill.style.background = 'transparent';
+          text.textContent = 'Minimum 8 characters with letters and numbers';
+          text.style.color = 'var(--text-muted)';
+        } else if (score === 1) {
+          fill.style.width = '33%';
+          fill.style.background = '#EF4444';
+          text.textContent = 'Weak password';
+          text.style.color = '#EF4444';
+        } else if (score === 2) {
+          fill.style.width = '66%';
+          fill.style.background = '#F59E0B';
+          text.textContent = 'Medium password';
+          text.style.color = '#F59E0B';
+        } else {
+          fill.style.width = '100%';
+          fill.style.background = '#10B981';
+          text.textContent = 'Strong password ✓';
+          text.style.color = '#10B981';
+        }
+      });
+    }
+
+    // Step 1: Submit Form
+    const regForm = document.getElementById('register-form');
+    regForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById('reg-error-msg');
+      errBox.style.display = 'none';
+
+      const submitBtn = regForm.querySelector('button[type="submit"]');
+      const originalBtnText = submitBtn.innerHTML;
+      submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending OTPs...';
+      submitBtn.disabled = true;
+
+      const data = {
+        name: document.getElementById('reg-name').value.trim(),
+        username: document.getElementById('reg-username').value.trim(),
+        phone: document.getElementById('reg-phone').value.trim(),
+        email: document.getElementById('reg-email').value.trim(),
+        company: document.getElementById('reg-company').value.trim(),
+        gstin: document.getElementById('reg-gstin').value.trim(),
+        password: document.getElementById('reg-password').value
+      };
+
+      if (data.username.length < 4) {
+        submitBtn.innerHTML = originalBtnText;
+        submitBtn.disabled = false;
+        errBox.textContent = 'Username must be at least 4 characters.';
+        errBox.style.display = 'block';
+        return;
+      }
+
+      if (data.phone.replace(/\D/g, '').length < 10) {
+        submitBtn.innerHTML = originalBtnText;
+        submitBtn.disabled = false;
+        errBox.textContent = 'Please enter a valid 10-digit mobile number.';
+        errBox.style.display = 'block';
+        return;
+      }
+
+      if (data.password.length < 8 || !/[A-Za-z]/.test(data.password) || !/\d/.test(data.password)) {
+        submitBtn.innerHTML = originalBtnText;
+        submitBtn.disabled = false;
+        errBox.textContent = 'Password must be at least 8 characters with letters and numbers.';
+        errBox.style.display = 'block';
+        return;
+      }
+
+      const result = await authService.initiateRegistration(data);
+
+      submitBtn.innerHTML = originalBtnText;
+      submitBtn.disabled = false;
+
+      if (!result.success) {
+        errBox.textContent = result.message;
+        errBox.style.display = 'block';
+        return;
+      }
+
+      // Transition to Step 2
+      document.getElementById('register-step-1').style.display = 'none';
+      document.getElementById('register-step-2').style.display = 'block';
+      document.getElementById('display-reg-email').textContent = result.email;
+      document.getElementById('display-reg-phone').textContent = result.phone;
+      document.getElementById('phone-otp-box').style.display = result.phoneOtpRequired === false ? 'none' : '';
+
+      setupOtpInputHandlers();
+      startOtpTimer();
+    });
+
+    // Step 2: Verify Dual OTPs
+    const otpForm = document.getElementById('otp-verify-form');
+    otpForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById('otp-error-msg');
+      errBox.style.display = 'none';
+
+      const emailOtp = Array.from(document.querySelectorAll('.email-otp-input')).map(i => i.value).join('');
+      const phoneOtp = Array.from(document.querySelectorAll('.phone-otp-input')).map(i => i.value).join('');
+
+      if (emailOtp.length !== 6) {
+        errBox.textContent = 'Please enter the complete 6-digit Email OTP.';
+        errBox.style.display = 'block';
+        return;
+      }
+
+      if (document.getElementById('phone-otp-box').style.display !== 'none' && phoneOtp.length !== 6) {
+        errBox.textContent = 'Please enter the complete 6-digit Phone SMS OTP.';
+        errBox.style.display = 'block';
+        return;
+      }
+
+      const submitBtn = otpForm.querySelector('button[type="submit"]');
+      const originalBtnText = submitBtn.innerHTML;
+      submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Verifying...';
+      submitBtn.disabled = true;
+
+      const result = await authService.verifyRegistrationOtps({
+        enteredEmailOtp: emailOtp,
+        enteredPhoneOtp: phoneOtp
+      });
+
+      submitBtn.innerHTML = originalBtnText;
+      submitBtn.disabled = false;
+
+      if (!result.success) {
+        errBox.textContent = result.message;
+        errBox.style.display = 'block';
+        return;
+      }
+
+      // Success! Redirect to home
+      window.location.href = 'index.html';
+    });
+
+    window.goToStep1 = function() {
+      document.getElementById('register-step-2').style.display = 'none';
+      document.getElementById('register-step-1').style.display = 'block';
+      clearInterval(timerInterval);
+    };
+
+    window.resendOtps = async function() {
+      const errBox = document.getElementById('otp-error-msg');
+      errBox.style.display = 'none';
+      const resendBtn = document.getElementById('resend-otps-btn');
+      resendBtn.disabled = true;
+      const res = await authService.resendRegistrationOtps();
+      if (res && res.success) {
+        startOtpTimer();
+      } else {
+        resendBtn.disabled = false;
+        errBox.textContent = res?.message || 'Failed to resend OTP codes. Please try again.';
+        errBox.style.display = 'block';
+      }
+    };
+
+    function startOtpTimer() {
+      clearInterval(timerInterval);
+      let duration = 300; // 5 mins validity
+      let resendCooldown = 30; // 30s before resend allowed
+      const display = document.getElementById('otp-timer-count');
+      const resendBtn = document.getElementById('resend-otps-btn');
+      resendBtn.disabled = true;
+      resendBtn.innerHTML = `<i class="fa-solid fa-rotate-right"></i> Resend (${resendCooldown}s)`;
+
+      timerInterval = setInterval(() => {
+        const m = Math.floor(duration / 60);
+        const s = duration % 60;
+        display.textContent = `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+        duration--;
+
+        if (resendCooldown > 0) {
+          resendCooldown--;
+          if (resendCooldown > 0) {
+            resendBtn.innerHTML = `<i class="fa-solid fa-rotate-right"></i> Resend (${resendCooldown}s)`;
+          } else {
+            resendBtn.disabled = false;
+            resendBtn.innerHTML = '<i class="fa-solid fa-rotate-right"></i> Resend Codes';
+          }
+        }
+
+        if (duration < 0) {
+          clearInterval(timerInterval);
+          display.textContent = 'Expired';
+          resendBtn.disabled = false;
+          resendBtn.innerHTML = '<i class="fa-solid fa-rotate-right"></i> Resend Codes';
+        }
+      }, 1000);
+    }
+
+    function setupOtpInputHandlers() {
+      ['email-otp-input', 'phone-otp-input'].forEach(className => {
+        const inputs = document.querySelectorAll('.' + className);
+        inputs.forEach((input, index) => {
+          input.addEventListener('input', (e) => {
+            const val = e.target.value.replace(/\D/g, '');
+            e.target.value = val;
+            if (val && index < inputs.length - 1) {
+              inputs[index + 1].focus();
+            }
+          });
+
+          input.addEventListener('keydown', (e) => {
+            if (e.key === 'Backspace' && !e.target.value && index > 0) {
+              inputs[index - 1].focus();
+            }
+          });
+
+          // Handle full paste
+          input.addEventListener('paste', (e) => {
+            e.preventDefault();
+            const pasteData = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '');
+            if (pasteData) {
+              pasteData.split('').slice(0, 6).forEach((char, i) => {
+                if (inputs[i]) inputs[i].value = char;
+              });
+              const nextIndex = Math.min(pasteData.length, inputs.length - 1);
+              inputs[nextIndex].focus();
+            }
+          });
+        });
+      });
+      // Focus first input
+      document.querySelector('.email-otp-input')?.focus();
+    }
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,32 @@
+{
+  "name": "chennaiequipmentsrental",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Premium Heavy Machinery & Construction Equipment Rental Website for Chennai",
+  "main": "index.html",
+  "scripts": {
+    "dev": "node server.js",
+    "server": "node server.js",
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.6.1",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.3",
+    "nodemailer": "^6.9.16"
+  },
+  "keywords": [
+    "equipment-rental",
+    "chennai",
+    "construction-machinery",
+    "earthmoving",
+    "generators"
+  ],
+  "author": "Chennai Equipments Rental",
+  "license": "MIT"
+}

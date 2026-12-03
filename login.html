@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contractor Login & Portal | MARS Equipment's Chennai</title>
+  <meta name="description" content="Sign in to your MARS Equipment's Chennai account to view active machine hires, project invoices, and request emergency machinery." />
+  
+  <link rel="icon" type="image/jpeg" href="assets/images/logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  
+  <link rel="stylesheet" href="styles/main.css?v=2.3" />
+  <link rel="stylesheet" href="styles/auth.css?v=2.3" />
+</head>
+<body>
+
+  <div class="auth-page-wrapper">
+    <div class="auth-container">
+      
+      <!-- Left Sidebar: Brand Highlights -->
+      <div class="auth-sidebar">
+        <div>
+          <a href="index.html" class="auth-sidebar-brand">
+            <img src="assets/images/logo.jpg" alt="MARS Equipment's Chennai Logo" class="brand-logo-img" width="48" height="48" style="width: 48px; height: 48px; border-radius: 50%; object-fit: contain; flex-shrink: 0;" />
+            <div class="logo-text">
+              <span class="logo-name">MARS <span class="highlight-text">EQUIPMENT'S</span></span>
+              <span class="logo-tagline">Chennai • Since 2007</span>
+            </div>
+          </a>
+
+          <h3 style="font-size: 1.4rem; color: #FFFFFF; margin-bottom: 0.75rem;">Welcome to Customer Portal</h3>
+          <p style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 2rem;">
+            Access your active site machinery, track operator hours, download GST invoices, and mobilize new equipment with 1 click.
+          </p>
+
+          <div class="auth-sidebar-body">
+            <div class="auth-benefit-item">
+              <div class="auth-benefit-icon"><i class="fa-solid fa-list-check"></i></div>
+              <div>
+                <h4 class="auth-benefit-title">Live Rental Management</h4>
+                <p class="auth-benefit-sub">Extend rental periods, swap machines, and check service records.</p>
+              </div>
+            </div>
+
+            <div class="auth-benefit-item">
+              <div class="auth-benefit-icon"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+              <div>
+                <h4 class="auth-benefit-title">Instant Tax Invoices</h4>
+                <p class="auth-benefit-sub">Download 18% GST invoices and receipt records for company filings.</p>
+              </div>
+            </div>
+
+            <div class="auth-benefit-item">
+              <div class="auth-benefit-icon"><i class="fa-solid fa-shield-check"></i></div>
+              <div>
+                <h4 class="auth-benefit-title">Dual OTP Security</h4>
+                <p class="auth-benefit-sub">Protected with verified email and mobile authentication protocols.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="auth-sidebar-footer">
+          <span><i class="fa-solid fa-lock"></i> 256-Bit SSL Encrypted • MARS Equipment's Chennai</span>
+        </div>
+      </div>
+
+      <!-- Right Pane: Login Form -->
+      <div class="auth-form-pane">
+        
+        <div class="auth-form-header">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+            <span class="badge badge-orange"><i class="fa-solid fa-right-to-bracket"></i> Secure Sign In</span>
+            <a href="index.html" style="font-size: 0.82rem; color: var(--accent-yellow);"><i class="fa-solid fa-arrow-left"></i> Back to Site</a>
+          </div>
+          <h2 class="auth-title">Sign In to Your Account</h2>
+          <p class="auth-subtitle">Customers and MARS staff sign in here with username or email.</p>
+        </div>
+
+        <!-- Quick Demo Accounts for Instant Testing -->
+        <div id="demo-accounts-box" style="display: none; background: rgba(255, 199, 0, 0.1); border: 1px solid rgba(255, 199, 0, 0.3); border-radius: var(--radius-sm); padding: 0.85rem 1rem; margin-bottom: 1.25rem;">
+          <div style="font-size: 0.78rem; font-weight: 700; color: var(--accent-yellow); margin-bottom: 0.4rem;">
+            <i class="fa-solid fa-bolt"></i> 1-Click Demo Logins for Instant Testing:
+          </div>
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="autoFillDemo('builder_ramesh', 'Chennai@2026')" style="font-size: 0.78rem; padding: 0.35rem 0.65rem;">
+              👤 Ramesh Kumar (Builder)
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="autoFillDemo('contractor_anand', 'Rental@2026')" style="font-size: 0.78rem; padding: 0.35rem 0.65rem;">
+              👤 Anand Kumar (Contractor)
+            </button>
+          </div>
+        </div>
+
+        <form id="login-form" style="display: flex; flex-direction: column; gap: 1.15rem;">
+          <div>
+            <label class="form-label"><i class="fa-solid fa-user"></i> Username or Email *</label>
+            <input type="text" id="login-identifier" class="form-control" required placeholder="e.g. builder_ramesh or email@domain.com" />
+          </div>
+
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+              <label class="form-label" style="margin-bottom: 0;"><i class="fa-solid fa-key"></i> Password *</label>
+              <button type="button" onclick="openForgotPasswordModal()" style="font-size: 0.78rem; color: var(--primary); background: none; border: none; cursor: pointer;">Forgot Password?</button>
+            </div>
+            <div class="password-input-wrap">
+              <input type="password" id="login-password" class="form-control" required placeholder="Enter password" style="padding-right: 2.5rem;" />
+              <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('login-password', this)">
+                <i class="fa-solid fa-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem;">
+            <label style="display: flex; align-items: center; gap: 0.5rem; color: var(--text-secondary); cursor: pointer;">
+              <input type="checkbox" id="remember-me" checked />
+              <span>Remember this session</span>
+            </label>
+          </div>
+
+          <div id="login-error-msg" style="display: none; padding: 0.75rem 1rem; background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); border-radius: var(--radius-sm); color: #FCA5A5; font-size: 0.85rem;"></div>
+
+          <button type="submit" class="btn btn-primary" style="padding: 0.85rem; font-size: 1rem;">
+            <i class="fa-solid fa-right-to-bracket"></i> Sign In to Portal
+          </button>
+
+          <div style="text-align: center; font-size: 0.88rem; color: var(--text-secondary); margin-top: 0.5rem;">
+            Don't have an account? <a href="register.html" style="color: var(--accent-yellow); font-weight: 700;">Register with Dual OTP</a>
+          </div>
+        </form>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Forgot Password OTP Reset Modal -->
+  <div class="modal-overlay" id="forgot-password-modal">
+    <div class="modal-container" style="max-width: 480px;">
+      <div class="modal-header">
+        <h3 style="font-size: 1.25rem; color: #FFFFFF;"><i class="fa-solid fa-key" style="color: var(--primary);"></i> Reset Password</h3>
+        <button class="modal-close-btn" onclick="document.getElementById('forgot-password-modal').classList.remove('active')">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        
+        <!-- Step 1: Send Reset OTP -->
+        <div id="fp-step-1">
+          <p style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 1.25rem;">
+            Enter your registered Email or Username. We will send a secure 6-digit verification code to reset your password.
+          </p>
+          <div style="margin-bottom: 1rem;">
+            <label class="form-label">Username or Email</label>
+            <input type="text" id="fp-identifier" class="form-control" placeholder="e.g. builder_ramesh" />
+          </div>
+          <div id="fp-error-1" style="display: none; padding: 0.7rem 0.9rem; margin-bottom: 1rem; background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); border-radius: var(--radius-sm); color: #FCA5A5; font-size: 0.85rem;"></div>
+          <button type="button" id="fp-send-btn" class="btn btn-primary" style="width: 100%;" onclick="sendPasswordResetOtp()">
+            Send Reset Code
+          </button>
+        </div>
+
+        <!-- Step 2: Verify & Enter New Password -->
+        <div id="fp-step-2" style="display: none;">
+          <p id="fp-step-2-desc" style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 1.25rem;">
+            Enter the 6-digit OTP code sent to your registered contact and create a new password.
+          </p>
+          <div style="margin-bottom: 1rem;">
+            <label class="form-label">6-Digit OTP Code</label>
+            <input type="text" id="fp-otp" class="form-control" placeholder="Enter 6-digit code" maxlength="6" inputmode="numeric" style="font-family: var(--font-mono); font-size: 1.2rem; text-align: center; letter-spacing: 0.1em;" />
+          </div>
+          <div style="margin-bottom: 1rem;">
+            <label class="form-label">New Password (min. 8 characters, letters + numbers)</label>
+            <input type="password" id="fp-new-password" class="form-control" minlength="8" placeholder="Enter new password" />
+          </div>
+          <div id="fp-error-2" style="display: none; padding: 0.7rem 0.9rem; margin-bottom: 1rem; background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); border-radius: var(--radius-sm); color: #FCA5A5; font-size: 0.85rem;"></div>
+          <button type="button" id="fp-submit-btn" class="btn btn-primary" style="width: 100%;" onclick="submitPasswordReset()">
+            Update Password & Log In
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Synchronous UI helpers (available immediately and even before ES module loads)
+    window.autoFillDemo = function(user, pass) {
+      document.getElementById('login-identifier').value = user;
+      document.getElementById('login-password').value = pass;
+    };
+
+    window.openForgotPasswordModal = function() {
+      const fpModal = document.getElementById('forgot-password-modal');
+      document.getElementById('fp-step-1').style.display = 'block';
+      document.getElementById('fp-step-2').style.display = 'none';
+      document.getElementById('fp-error-1').style.display = 'none';
+      document.getElementById('fp-error-2').style.display = 'none';
+      document.getElementById('fp-otp').value = '';
+      document.getElementById('fp-new-password').value = '';
+      fpModal?.classList.add('active');
+    };
+
+    window.togglePasswordVisibility = function(id, btn) {
+      const input = document.getElementById(id);
+      if (input.type === 'password') {
+        input.type = 'text';
+        btn.innerHTML = '<i class="fa-solid fa-eye-slash"></i>';
+      } else {
+        input.type = 'password';
+        btn.innerHTML = '<i class="fa-solid fa-eye"></i>';
+      }
+    };
+
+    if (window.location.protocol === 'file:') {
+      window.sendPasswordResetOtp = function() {
+        const err = document.getElementById('fp-error-1');
+        if (err) {
+          err.textContent = 'Start the server ("npm start") and open http://localhost:3000/login.html to reset passwords.';
+          err.style.display = 'block';
+        }
+      };
+      window.submitPasswordReset = function() {};
+
+      document.addEventListener('DOMContentLoaded', () => {
+        const errBox = document.getElementById('login-error-msg');
+        if (errBox) {
+          errBox.textContent = 'Opened via file:// — start the server ("npm start") and open http://localhost:3000/login.html for login & OTP features.';
+          errBox.style.display = 'block';
+        }
+        document.getElementById('login-form')?.addEventListener('submit', (e) => e.preventDefault());
+      });
+    }
+  </script>
+
+  <script type="module">
+    import { authService } from './scripts/auth.js';
+
+    // Show 1-click demo logins only when the server runs in development mode
+    authService.getConfig().then((cfg) => {
+      if (cfg?.demoAccounts) document.getElementById('demo-accounts-box').style.display = 'block';
+    });
+
+    // Handle Login Form Submit
+    const loginForm = document.getElementById('login-form');
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById('login-error-msg');
+      errBox.style.display = 'none';
+
+      const submitBtn = loginForm.querySelector('button[type="submit"]');
+      const originalBtnText = submitBtn.innerHTML;
+      submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Authenticating...';
+      submitBtn.disabled = true;
+
+      const identifier = document.getElementById('login-identifier').value;
+      const password = document.getElementById('login-password').value;
+
+      const result = await authService.login(identifier, password);
+
+      submitBtn.innerHTML = originalBtnText;
+      submitBtn.disabled = false;
+
+      if (!result.success) {
+        errBox.textContent = result.message;
+        errBox.style.display = 'block';
+        return;
+      }
+
+      window.location.href = result.redirect || 'index.html';
+    });
+
+    // Forgot Password Flow
+    const fpModal = document.getElementById('forgot-password-modal');
+    if (fpModal) {
+      fpModal.addEventListener('click', (e) => {
+        if (e.target === fpModal) fpModal.classList.remove('active');
+      });
+    }
+
+    window.sendPasswordResetOtp = async function() {
+      const id = document.getElementById('fp-identifier').value.trim();
+      const errBox = document.getElementById('fp-error-1');
+      const btn = document.getElementById('fp-send-btn');
+      errBox.style.display = 'none';
+
+      if (!id) {
+        errBox.textContent = 'Please enter your username or email.';
+        errBox.style.display = 'block';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending Code...';
+      const res = await authService.initiatePasswordReset(id);
+      btn.disabled = false;
+      btn.innerHTML = 'Send Reset Code';
+
+      if (!res.success) {
+        errBox.textContent = res.message;
+        errBox.style.display = 'block';
+        return;
+      }
+
+      document.getElementById('fp-step-2-desc').textContent = `Enter the 6-digit code sent to ${res.maskedEmail || 'your registered email'} and create a new password.`;
+      document.getElementById('fp-step-1').style.display = 'none';
+      document.getElementById('fp-step-2').style.display = 'block';
+    };
+
+    window.submitPasswordReset = async function() {
+      const otp = document.getElementById('fp-otp').value.trim();
+      const newPass = document.getElementById('fp-new-password').value;
+      const errBox = document.getElementById('fp-error-2');
+      const btn = document.getElementById('fp-submit-btn');
+      errBox.style.display = 'none';
+
+      if (!otp || otp.length !== 6) {
+        errBox.textContent = 'Please enter the 6-digit OTP code.';
+        errBox.style.display = 'block';
+        return;
+      }
+      if (!newPass || newPass.length < 8 || !/[A-Za-z]/.test(newPass) || !/\d/.test(newPass)) {
+        errBox.textContent = 'New password must be at least 8 characters with letters and numbers.';
+        errBox.style.display = 'block';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Updating...';
+      const res = await authService.verifyPasswordReset({ enteredOtp: otp, newPassword: newPass });
+      btn.disabled = false;
+      btn.innerHTML = 'Update Password & Log In';
+
+      if (!res.success) {
+        errBox.textContent = res.message;
+        errBox.style.display = 'block';
+        return;
+      }
+
+      document.getElementById('cer-otp-simulator')?.remove();
+      fpModal.classList.remove('active');
+      document.getElementById('login-identifier').value = document.getElementById('fp-identifier').value.trim();
+      document.getElementById('login-password').value = '';
+      document.getElementById('login-password').focus();
+      const loginErr = document.getElementById('login-error-msg');
+      loginErr.style.background = 'rgba(16, 185, 129, 0.15)';
+      loginErr.style.borderColor = 'rgba(16, 185, 129, 0.4)';
+      loginErr.style.color = '#6EE7B7';
+      loginErr.textContent = 'Password updated! Sign in with your new password.';
+      loginErr.style.display = 'block';
+    };
+  </script>
+
+</body>
+</html>
