@@ -152,7 +152,7 @@
           </h1>
 
           <p class="hero-subtitle">
-            Rent Excavators, Silent DG Sets, Concrete Mixers, Boom Lifts, and Road Rollers with or without certified operators. Guaranteed on-site mobilization within 45 to 90 minutes.
+            Rent Excavators, Silent DG Sets, Concrete Mixers, Boom Lifts, and Road Rollers with certified operators always included. Guaranteed on-site mobilization within 45 to 90 minutes.
           </p>
 
           <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 0.5rem;">
@@ -293,15 +293,15 @@
             </div>
           </div>
 
-          <div class="toggle-row">
-            <div class="toggle-info">
-              <span class="toggle-label"><i class="fa-solid fa-user-shield"></i> Include Certified Operator</span>
-              <span class="toggle-sub">Commercial licensed operator with safety training and insurance</span>
+          <div class="calc-field-group">
+            <label class="form-label"><i class="fa-solid fa-gas-pump"></i> 4. Diesel Tank Level at Dispatch</label>
+            <select id="calc-diesel-select" class="form-select">
+              <option value="full" selected>Full Tank (100% Diesel)</option>
+              <option value="half">Half Tank (50% Diesel)</option>
+            </select>
+            <div style="font-size: 0.78rem; color: #6EE7B7; margin-top: 0.25rem;">
+              <i class="fa-solid fa-user-shield"></i> Certified operator always comes included with every machine
             </div>
-            <label class="switch">
-              <input type="checkbox" id="calc-operator-toggle" checked />
-              <span class="slider-round"></span>
-            </label>
           </div>
         </div>
 
@@ -322,8 +322,12 @@
               <strong id="calc-summary-discount">- ₹9,975 (15% off)</strong>
             </div>
             <div class="calc-breakdown-item">
-              <span>Operator Charges:</span>
-              <strong id="calc-summary-operator">₹8,400</strong>
+              <span>Certified Operator:</span>
+              <strong style="color: #6EE7B7;">Always Included</strong>
+            </div>
+            <div class="calc-breakdown-item">
+              <span>Diesel Level:</span>
+              <strong id="calc-summary-diesel">Full Tank (100%)</strong>
             </div>
             <div class="calc-breakdown-item">
               <span>Site Mobilization (Roundtrip):</span>
@@ -331,17 +335,25 @@
             </div>
             <div class="calc-breakdown-item">
               <span>GST (18% Input Tax Credit):</span>
-              <strong id="calc-summary-gst">₹11,902</strong>
+              <strong id="calc-summary-gst">₹10,391</strong>
             </div>
             <div class="calc-breakdown-item" style="border-top: 1px solid var(--border-subtle); padding-top: 0.5rem;">
+              <span>Rental Total (Inc. GST):</span>
+              <strong id="calc-summary-total-price">₹68,116</strong>
+            </div>
+            <div class="calc-breakdown-item">
               <span>Refundable Security Deposit:</span>
               <strong id="calc-summary-deposit" style="color: var(--accent-yellow);">₹25,000</strong>
+            </div>
+            <div class="calc-breakdown-item">
+              <span>Payment Terms:</span>
+              <strong style="color: var(--accent-yellow);">100% Advance Payment</strong>
             </div>
           </div>
 
           <div class="calc-total-bar">
-            <div class="calc-total-label">Estimated Total (Inc. GST)</div>
-            <div class="calc-total-price" id="calc-summary-total-price">₹78,027</div>
+            <div class="calc-total-label">100% Advance Payable (Rental + GST + Deposit)</div>
+            <div class="calc-total-price" id="calc-summary-advance-total">₹93,116</div>
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
               <button class="btn btn-whatsapp" id="calc-whatsapp-btn">
                 <i class="fa-brands fa-whatsapp"></i> Share on WhatsApp

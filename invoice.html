@@ -66,12 +66,14 @@
       const rows = p ? `
         <tr><td>${esc(b.equipmentName)} — ${p.days} day(s) @ standard rate</td><td class="num">${inr(p.rawEquipmentCost)}</td></tr>
         ${p.discountAmount ? `<tr><td>Duration discount (${p.discountPercent}%)</td><td class="num">− ${inr(p.discountAmount)}</td></tr>` : ''}
-        ${p.totalOperatorCost ? `<tr><td>Certified operator (${inr(p.operatorPerDay)}/day × ${p.days})</td><td class="num">${inr(p.totalOperatorCost)}</td></tr>` : ''}
+        <tr><td>Certified Operator</td><td class="num">Always Included</td></tr>
+        <tr><td>Diesel Tank Level at Dispatch</td><td class="num">${esc(p.dieselLabel || (b.dieselLevel === 'half' ? 'Half Tank (50%)' : 'Full Tank (100%)'))}</td></tr>
         <tr><td>Mobilization / transport — ${esc(b.zone)}</td><td class="num">${inr(p.transportCost)}</td></tr>
         <tr><td><strong>Taxable value</strong></td><td class="num"><strong>${inr(p.subtotal)}</strong></td></tr>
         <tr><td>GST @ 18%</td><td class="num">${inr(p.gst)}</td></tr>
-        <tr class="total"><td>Total payable (incl. GST)</td><td class="num">${inr(p.grandTotal)}</td></tr>
-        ${b.deposit ? `<tr><td>Refundable security deposit (separate)</td><td class="num">${inr(b.deposit)}</td></tr>` : ''}`
+        <tr><td><strong>Rental total (incl. GST)</strong></td><td class="num"><strong>${inr(p.grandTotal)}</strong></td></tr>
+        ${b.deposit ? `<tr><td>Refundable security deposit</td><td class="num">${inr(b.deposit)}</td></tr>` : ''}
+        <tr class="total"><td>100% Advance Payable prior to dispatch</td><td class="num">${inr(p.advancePayable || (p.grandTotal + (b.deposit || 0)))}</td></tr>`
         : `<tr><td>${esc(b.equipmentName)} — ${Number(b.durationDays) || 1} day(s)</td><td class="num">${inr(b.totalAmount)}</td></tr>
            <tr class="total"><td>Total (incl. GST)</td><td class="num">${inr(b.totalAmount)}</td></tr>`;
 
@@ -91,7 +93,7 @@
         </div>
         <div class="grid">
           <div><h4>Quoted to</h4><strong>${esc(c.name || b.userName)}</strong><br/>${c.company ? esc(c.company) + '<br/>' : ''}${esc(c.phone || b.userPhone || '')}<br/>${esc(c.email || b.userEmail || '')}${c.gstin ? `<br/>GSTIN: ${esc(c.gstin)}` : ''}</div>
-          <div><h4>Rental details</h4>Site: ${esc(b.site || 'Chennai')}<br/>Zone: ${esc(b.zone)}<br/>Period: ${esc(b.startDate)} to ${esc(b.endDate || '')}<br/>Operator: ${b.operatorIncluded ? 'Included' : 'Self-operated'}</div>
+          <div><h4>Rental details</h4>Site: ${esc(b.site || 'Chennai')}<br/>Zone: ${esc(b.zone)}<br/>Period: ${esc(b.startDate)} to ${esc(b.endDate || '')}<br/>Operator: Always Included<br/>Diesel: ${b.dieselLevel === 'half' ? 'Half Tank (50%)' : 'Full Tank (100%)'}<br/>Terms: <strong>100% Advance Payment</strong></div>
         </div>
         <table>
           <thead><tr><th>Description</th><th class="num">Amount</th></tr></thead>

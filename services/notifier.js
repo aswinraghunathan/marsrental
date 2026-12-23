@@ -200,8 +200,9 @@ export async function sendBookingAlertEmail({ eventType = 'NEW_BOOKING', record,
         <p style="margin:0 0 6px 0;"><strong>Equipment:</strong> ${esc(record.equipmentName)}</p>
         ${forStaff ? `<p style="margin:0 0 6px 0;"><strong>Client:</strong> ${esc(record.userName || record.name || 'Customer')} ${record.phone || record.userPhone ? `(${esc(record.phone || record.userPhone)})` : ''}</p>` : ''}
         <p style="margin:0 0 6px 0;"><strong>Zone / Site:</strong> ${esc(record.zone || 'Chennai')} ${record.site ? `(${esc(record.site)})` : ''}</p>
-        <p style="margin:0 0 6px 0;"><strong>Duration:</strong> ${Number(record.durationDays) || 1} day(s) • <strong>Operator:</strong> ${record.operatorIncluded ? 'Included' : 'Self-operated'}</p>
-        ${record.totalAmount ? `<p style="margin:0;"><strong>Estimated total (incl. GST):</strong> ₹${Number(record.totalAmount).toLocaleString('en-IN')}</p>` : ''}
+        <p style="margin:0 0 6px 0;"><strong>Duration:</strong> ${Number(record.durationDays) || 1} day(s) • <strong>Operator:</strong> Always Included • <strong>Diesel:</strong> ${record.dieselLevel === 'half' ? 'Half Tank (50%)' : 'Full Tank (100%)'}</p>
+        ${record.totalAmount ? `<p style="margin:0 0 6px 0;"><strong>Rental Total (incl. GST):</strong> ₹${Number(record.totalAmount).toLocaleString('en-IN')}</p>` : ''}
+        ${record.advancePayable ? `<p style="margin:0;"><strong>100% Advance Payable (incl. Deposit):</strong> ₹${Number(record.advancePayable).toLocaleString('en-IN')}</p>` : ''}
       </div>
       ${forStaff ? '' : '<p style="font-size:13px;color:#9DB2CE;margin-top:14px;">Our dispatch team will contact you shortly. You can track this booking any time in My Rentals Dashboard.</p>'}`, title);
 

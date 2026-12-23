@@ -11,7 +11,7 @@ const state = {
   searchQuery: '',
   selectedEquipmentId: EQUIPMENT_DATA[0].id,
   rentalDurationDays: 7,
-  includeOperator: true,
+  dieselLevel: 'full',
   selectedZoneId: CHENNAI_ZONES[0].id,
   bookingEquipmentId: null
 };
@@ -314,7 +314,8 @@ async function openCustomerDashboard() {
         <div class="booking-item-meta">
           <i class="fa-solid fa-location-dot" style="color: var(--primary);"></i> ${escapeHtml(b.zone)} • 
           <i class="fa-solid fa-clock"></i> ${Number(b.durationDays) || 1} Days • 
-          <i class="fa-solid fa-user-shield"></i> ${b.operatorIncluded ? 'Operator Included' : 'Self-Drive'}
+          <i class="fa-solid fa-user-shield"></i> Operator Included •
+          <i class="fa-solid fa-gas-pump"></i> Diesel: ${b.dieselLevel === 'half' ? 'Half (50%)' : 'Full (100%)'}
           ${b.endDate ? ` • <i class="fa-solid fa-calendar-check" style="color: var(--accent-yellow);"></i> Return: ${escapeHtml(b.endDate)}` : ''}
         </div>
       </div>
@@ -615,18 +616,20 @@ function renderEquipmentCatalog() {
           </div>
           <div class="mini-spec-item">
             <span class="mini-spec-k">Operator:</span>
-            <span class="mini-spec-v">${item.operatorRatePerDay ? 'Available (₹' + item.operatorRatePerDay + '/d)' : 'Self-drive only'}</span>
+            <span class="mini-spec-v" style="color: #6EE7B7;">Always Included</span>
           </div>
         </div>
 
         <div class="card-pricing-bar">
           <div>
-            <div class="pricing-unit">Daily Standard Rate</div>
+            <div class="pricing-unit">Daily Rate (+18% GST)</div>
             <div class="pricing-amount">₹${item.dailyRate.toLocaleString('en-IN')}<span class="pricing-unit"> / day</span></div>
+            <div class="pricing-deposit">Deposit: <strong>₹${(item.deposit || 0).toLocaleString('en-IN')}</strong></div>
           </div>
           <div style="text-align: right;">
-            <div class="pricing-deposit">Monthly from: <strong>₹${item.monthlyRate.toLocaleString('en-IN')}</strong></div>
-            <div class="pricing-deposit" style="color: #34D399; font-weight: 600;">Save ~30% on 30d+</div>
+            <div class="pricing-deposit">Weekly: <strong>₹${(item.weeklyRate || item.dailyRate * 6).toLocaleString('en-IN')}</strong></div>
+            <div class="pricing-deposit">Monthly: <strong>₹${item.monthlyRate.toLocaleString('en-IN')}</strong></div>
+            <div class="pricing-deposit" style="color: #34D399; font-weight: 600;">100% Advance</div>
           </div>
         </div>
 
@@ -666,7 +669,7 @@ function initCalculator() {
   const zoneSelect = document.getElementById('calc-zone-select');
   const durationSlider = document.getElementById('calc-duration-slider');
   const durationDisplay = document.getElementById('calc-duration-display');
-  const operatorToggle = document.getElementById('calc-operator-toggle');
+  const dieselSelect = document.getElementById('calc-diesel-select');
   const whatsappCalcBtn = document.getElementById('calc-whatsapp-btn');
   const bookCalcBtn = document.getElementById('calc-book-modal-btn');
 
@@ -705,9 +708,9 @@ function initCalculator() {
     updateCalculatorResults();
   });
 
-  if (operatorToggle) {
-    operatorToggle.addEventListener('change', (e) => {
-      state.includeOperator = e.target.checked;
+  if (dieselSelect) {
+    dieselSelect.addEventListener('change', (e) => {
+      state.dieselLevel = e.target.value === 'half' ? 'half' : 'full';
       updateCalculatorResults();
     });
   }
@@ -720,7 +723,7 @@ function initCalculator() {
 
   if (bookCalcBtn) {
     bookCalcBtn.addEventListener('click', () => {
-      openBookingModal(state.selectedEquipmentId, state.rentalDurationDays, state.selectedZoneId, state.includeOperator);
+      openBookingModal(state.selectedEquipmentId, state.rentalDurationDays, state.selectedZoneId, state.dieselLevel);
     });
   }
 
@@ -736,28 +739,30 @@ function updateCalculatorResults() {
     discountNote,
     rawEquipmentCost,
     discountAmount,
-    operatorPerDay,
-    totalOperatorCost,
+    dieselLabel,
     transportCost,
     gst,
-    grandTotal
-  } = calculateRentalCost(equip, zone, state.rentalDurationDays, state.includeOperator);
+    grandTotal,
+    deposit,
+    advancePayable
+  } = calculateRentalCost(equip, zone, state.rentalDurationDays, state.dieselLevel);
 
   // Update DOM elements
   const elName = document.getElementById('calc-summary-equip-name');
   const elCat = document.getElementById('calc-summary-equip-cat');
   const elBase = document.getElementById('calc-summary-base-rate');
   const elDiscount = document.getElementById('calc-summary-discount');
-  const elOperator = document.getElementById('calc-summary-operator');
+  const elDiesel = document.getElementById('calc-summary-diesel');
   const elTransport = document.getElementById('calc-summary-transport');
   const elGst = document.getElementById('calc-summary-gst');
   const elDeposit = document.getElementById('calc-summary-deposit');
   const elTotal = document.getElementById('calc-summary-total-price');
+  const elAdvance = document.getElementById('calc-summary-advance-total');
 
   if (elName) elName.textContent = equip.name;
   if (elCat) elCat.textContent = `${equip.categoryLabel} • ${discountNote}`;
   if (elBase) elBase.textContent = `₹${rawEquipmentCost.toLocaleString('en-IN')}`;
-  
+
   if (elDiscount) {
     if (discountPercent > 0) {
       elDiscount.innerHTML = `<span style="color: #34D399;">- ₹${discountAmount.toLocaleString('en-IN')} (${discountPercent}% off)</span>`;
@@ -767,36 +772,30 @@ function updateCalculatorResults() {
     }
   }
 
-  if (elOperator) {
-    if (state.includeOperator) {
-      elOperator.textContent = `₹${totalOperatorCost.toLocaleString('en-IN')} (₹${operatorPerDay}/d)`;
-      elOperator.parentElement.style.display = 'flex';
-    } else {
-      elOperator.parentElement.style.display = 'none';
-    }
-  }
-
+  if (elDiesel) elDiesel.textContent = dieselLabel;
   if (elTransport) elTransport.textContent = `₹${transportCost.toLocaleString('en-IN')} (${zone.name})`;
   if (elGst) elGst.textContent = `₹${gst.toLocaleString('en-IN')}`;
-  if (elDeposit) elDeposit.textContent = `₹${equip.deposit.toLocaleString('en-IN')} (100% Refundable)`;
+  if (elDeposit) elDeposit.textContent = `₹${deposit.toLocaleString('en-IN')} (100% Refundable)`;
   if (elTotal) elTotal.textContent = `₹${grandTotal.toLocaleString('en-IN')}`;
+  if (elAdvance) elAdvance.textContent = `₹${advancePayable.toLocaleString('en-IN')}`;
 }
 
 function sendCalculatorToWhatsApp() {
   const equip = liveEquipment.find(i => i.id === state.selectedEquipmentId) || liveEquipment[0];
   const zone = CHENNAI_ZONES.find(z => z.id === state.selectedZoneId) || CHENNAI_ZONES[0];
-  const days = state.rentalDurationDays;
-  const operatorText = state.includeOperator ? 'Yes (Certified Operator Required)' : 'No (Self Operated)';
-  const totalPrice = document.getElementById('calc-summary-total-price')?.textContent || '₹0';
+  const calc = calculateRentalCost(equip, zone, state.rentalDurationDays, state.dieselLevel);
   const currentUser = authService.getCurrentUser();
 
   const message = `Hello MARS Equipment's Chennai! 🚜
 • *Client Name:* ${currentUser ? currentUser.name : 'Contractor / Builder'}
 • *Equipment:* ${equip.name}
-• *Rental Duration:* ${days} Days
+• *Rental Duration:* ${calc.days} Days
 • *Delivery Zone:* ${zone.name}
-• *Operator Included:* ${operatorText}
-• *Calculated Estimate:* ${totalPrice}
+• *Operator:* Always Included
+• *Diesel Tank Level:* ${calc.dieselLabel}
+• *Rental Total (Inc. 18% GST):* ₹${calc.grandTotal.toLocaleString('en-IN')}
+• *Refundable Deposit:* ₹${calc.deposit.toLocaleString('en-IN')}
+• *100% Advance Payable:* ₹${calc.advancePayable.toLocaleString('en-IN')}
 
 Please confirm availability and dispatch schedule. Thank you!`;
 
@@ -830,7 +829,7 @@ function initQuickQuoteWidget() {
       const selectedId = equipSelect.value;
       const selectedZone = zoneSelect ? zoneSelect.value : state.selectedZoneId;
       const duration = document.getElementById('hero-quick-duration')?.value || 3;
-      openBookingModal(selectedId, parseInt(duration, 10), selectedZone, state.includeOperator);
+      openBookingModal(selectedId, parseInt(duration, 10), selectedZone, state.dieselLevel);
     });
   }
 }
@@ -1005,6 +1004,18 @@ function openSpecsModal(equipmentId) {
         <img src="${equip.image}" alt="${equip.name}" style="width: 100%; height: 100%; object-fit: cover;" />
       </div>
 
+      <h4 style="font-size: 1.05rem; margin-bottom: 0.5rem; color: #FFFFFF;">Rental Price Details</h4>
+      <table class="specs-table" style="margin-bottom: 1.5rem;">
+        <tbody>
+          <tr><td>Daily Rate</td><td>₹${Number(equip.dailyRate).toLocaleString('en-IN')} / day (+18% GST)</td></tr>
+          <tr><td>Weekly Rate (7+ Days)</td><td>₹${Number(equip.weeklyRate || equip.dailyRate * 6).toLocaleString('en-IN')} (15% Off)</td></tr>
+          <tr><td>Monthly Rate (30+ Days)</td><td>₹${Number(equip.monthlyRate || equip.dailyRate * 21).toLocaleString('en-IN')} (30% Off)</td></tr>
+          <tr><td>Refundable Security Deposit</td><td style="color: var(--accent-yellow);">₹${Number(equip.deposit || 0).toLocaleString('en-IN')}</td></tr>
+          <tr><td>Certified Operator</td><td style="color: #6EE7B7;">Always Included with Machine</td></tr>
+          <tr><td>Payment Terms</td><td style="color: var(--accent-yellow);">100% Advance Payment Prior to Dispatch</td></tr>
+        </tbody>
+      </table>
+
       <h4 style="font-size: 1.05rem; margin-bottom: 0.5rem; color: #FFFFFF;">Technical Specifications</h4>
       <table class="specs-table">
         <tbody>
@@ -1032,13 +1043,13 @@ function openSpecsModal(equipmentId) {
   `;
 
   document.getElementById('specs-book-btn')?.addEventListener('click', () => {
-    openBookingModal(equip.id, state.rentalDurationDays, state.selectedZoneId, state.includeOperator);
+    openBookingModal(equip.id, state.rentalDurationDays, state.selectedZoneId, state.dieselLevel);
   });
 
   overlay.classList.add('active');
 }
 
-function openBookingModal(equipmentId, initialDays = 7, initialZoneId = state.selectedZoneId, initialIncludeOperator = state.includeOperator) {
+function openBookingModal(equipmentId, initialDays = 7, initialZoneId = state.selectedZoneId, initialDiesel = state.dieselLevel) {
   const equip = liveEquipment.find(i => i.id === equipmentId) || liveEquipment[0];
   const overlay = document.getElementById('modal-overlay');
   const modalContent = document.getElementById('modal-dynamic-content');
@@ -1099,21 +1110,34 @@ function openBookingModal(equipmentId, initialDays = 7, initialZoneId = state.se
         </div>
 
         <div>
-          <label class="form-label">Operator Required?</label>
-          <select id="lead-operator" class="form-select">
-            <option value="Yes" ${initialIncludeOperator ? 'selected' : ''}>Yes - Certified Operator Needed (+₹${equip.operatorRatePerDay || 800}/day)</option>
-            <option value="No" ${!initialIncludeOperator ? 'selected' : ''}>No - We Have Our Own Certified Operator</option>
+          <label class="form-label"><i class="fa-solid fa-gas-pump"></i> Diesel Tank Level at Dispatch *</label>
+          <select id="lead-diesel" class="form-select">
+            <option value="full" ${initialDiesel !== 'half' ? 'selected' : ''}>Full Tank (100% Diesel)</option>
+            <option value="half" ${initialDiesel === 'half' ? 'selected' : ''}>Half Tank (50% Diesel)</option>
           </select>
+          <div style="font-size: 0.78rem; color: #6EE7B7; margin-top: 0.3rem;">
+            <i class="fa-solid fa-user-shield"></i> Certified operator always comes included with every machine
+          </div>
         </div>
 
-        <div id="lead-estimate-banner" style="background: rgba(16, 36, 62, 0.85); border: 1px solid var(--border-medium); padding: 0.9rem 1rem; border-radius: var(--radius-sm); display: flex; justify-content: space-between; align-items: center;">
-          <span style="font-size: 0.84rem; color: var(--text-secondary);">Estimated Total (Inc. 18% GST & Mobilization):</span>
-          <strong id="lead-estimate-value" style="font-family: var(--font-heading); font-size: 1.25rem; color: var(--accent-yellow);">₹0</strong>
+        <div id="lead-estimate-banner" style="background: rgba(16, 36, 62, 0.85); border: 1px solid var(--border-medium); padding: 0.9rem 1rem; border-radius: var(--radius-sm); display: flex; flex-direction: column; gap: 0.4rem;">
+          <div style="display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--text-secondary);">
+            <span>Rental + Mobilization + 18% GST:</span>
+            <strong id="lead-rental-value" style="color: #FFFFFF;">₹0</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--text-secondary);">
+            <span>Refundable Security Deposit:</span>
+            <strong style="color: var(--accent-yellow);">₹${Number(equip.deposit || 0).toLocaleString('en-IN')}</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-subtle); padding-top: 0.45rem;">
+            <span style="font-size: 0.86rem; font-weight: 700; color: #FFFFFF;">100% Advance Payable:</span>
+            <strong id="lead-estimate-value" style="font-family: var(--font-heading); font-size: 1.25rem; color: var(--accent-yellow);">₹0</strong>
+          </div>
         </div>
 
-        <div style="background: rgba(255, 87, 34, 0.1); border: 1px solid rgba(255, 87, 34, 0.3); padding: 1rem; border-radius: var(--radius-sm); font-size: 0.85rem; color: #FF8A65;">
+        <div style="background: rgba(255, 199, 0, 0.1); border: 1px solid rgba(255, 199, 0, 0.35); padding: 1rem; border-radius: var(--radius-sm); font-size: 0.85rem; color: #FFD54F;">
           <i class="fa-solid fa-shield-halved" style="margin-right: 0.4rem;"></i>
-          <strong>Zero Booking Fee:</strong> Submit your request to get an instant official quotation sent directly to your WhatsApp & registered email.
+          <strong>100% Advance Payment:</strong> Full rental amount + refundable security deposit is payable prior to site dispatch.
         </div>
 
         <div style="display: grid; grid-template-columns: 1fr 1.2fr; gap: 1rem; margin-top: 0.5rem;">
@@ -1132,17 +1156,19 @@ function openBookingModal(equipmentId, initialDays = 7, initialZoneId = state.se
     const zoneId = document.getElementById('lead-zone')?.value;
     const zoneObj = CHENNAI_ZONES.find(z => z.id === zoneId) || CHENNAI_ZONES[0];
     const daysVal = parseInt(document.getElementById('lead-days')?.value, 10) || 1;
-    const opVal = document.getElementById('lead-operator')?.value === 'Yes';
-    const calc = calculateRentalCost(equip, zoneObj, daysVal, opVal);
+    const dieselVal = document.getElementById('lead-diesel')?.value === 'half' ? 'half' : 'full';
+    const calc = calculateRentalCost(equip, zoneObj, daysVal, dieselVal);
+    const rentalEl = document.getElementById('lead-rental-value');
     const estEl = document.getElementById('lead-estimate-value');
-    if (estEl) estEl.textContent = `₹${calc.grandTotal.toLocaleString('en-IN')}`;
-    return { zoneObj, calc, opVal };
+    if (rentalEl) rentalEl.textContent = `₹${calc.grandTotal.toLocaleString('en-IN')}`;
+    if (estEl) estEl.textContent = `₹${calc.advancePayable.toLocaleString('en-IN')}`;
+    return { zoneObj, calc, dieselVal };
   };
 
   updateModalEstimate();
   document.getElementById('lead-zone')?.addEventListener('change', updateModalEstimate);
   document.getElementById('lead-days')?.addEventListener('input', updateModalEstimate);
-  document.getElementById('lead-operator')?.addEventListener('change', updateModalEstimate);
+  document.getElementById('lead-diesel')?.addEventListener('change', updateModalEstimate);
 
   const form = document.getElementById('lead-booking-form');
   if (form) {
@@ -1151,8 +1177,7 @@ function openBookingModal(equipmentId, initialDays = 7, initialZoneId = state.se
       const name = document.getElementById('lead-name').value.trim();
       const phone = document.getElementById('lead-phone').value.trim();
       const site = document.getElementById('lead-site').value.trim() || 'Chennai City Site';
-      const operator = document.getElementById('lead-operator').value;
-      const { zoneObj, calc, opVal } = updateModalEstimate();
+      const { zoneObj, calc, dieselVal } = updateModalEstimate();
 
       let savedBooking = null;
       let savedInquiry = null;
@@ -1161,7 +1186,7 @@ function openBookingModal(equipmentId, initialDays = 7, initialZoneId = state.se
           equipmentId: equip.id,
           zoneId: zoneObj.id,
           durationDays: calc.days,
-          operatorIncluded: opVal,
+          dieselLevel: dieselVal,
           site
         });
         if (savedBooking?.error) {
@@ -1176,7 +1201,7 @@ function openBookingModal(equipmentId, initialDays = 7, initialZoneId = state.se
           zoneId: zoneObj.id,
           durationDays: calc.days,
           site,
-          operatorIncluded: opVal
+          dieselLevel: dieselVal
         });
         if (savedInquiry?.error) savedInquiry = null; // WhatsApp below still delivers the lead
       }
@@ -1187,10 +1212,13 @@ function openBookingModal(equipmentId, initialDays = 7, initialZoneId = state.se
 • *Equipment:* ${equip.name}
 • *Duration:* ${calc.days} Days
 • *Site / Zone:* ${zoneObj.name} (${site})
-• *Operator:* ${operator}
-• *Estimated Total (Inc. GST):* ₹${calc.grandTotal.toLocaleString('en-IN')}
+• *Operator:* Always Included
+• *Diesel Tank Level:* ${calc.dieselLabel}
+• *Rental Total (Inc. GST):* ₹${calc.grandTotal.toLocaleString('en-IN')}
+• *Refundable Deposit:* ₹${calc.deposit.toLocaleString('en-IN')}
+• *100% Advance Payable:* ₹${calc.advancePayable.toLocaleString('en-IN')}
 
-Please confirm machine availability and dispatch terms.`;
+Please confirm machine availability and 100% advance payment details.`;
 
       overlay.classList.remove('active');
       showToast(savedBooking

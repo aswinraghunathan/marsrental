@@ -372,11 +372,11 @@ export const FAQS = [
   },
   {
     q: 'Do you supply certified operators with the machinery?',
-    a: 'Yes! All our heavy machinery (Excavators, Cranes, Boom Lifts, and Compactor Rollers) can be rented either with or without certified, safety-trained operators. Our operators carry valid commercial licenses and safety induction certificates.'
+    a: 'Yes! A certified, safety-trained operator always comes included with every machine (we do not offer self-drive rentals). Our operators carry valid commercial licenses and safety induction certificates.'
   },
   {
-    q: 'What are the documents and security deposit requirements?',
-    a: 'For registered companies and contractors, we require GST Certificate, Company PAN, and a signed Rental Agreement. For individual builders, Government ID proof and site address proof are required. Refundable security deposits can be paid via UPI, NEFT/RTGS, or Credit Card.'
+    q: 'What are the payment, document, and security deposit requirements?',
+    a: 'All rentals require 100% advance payment (full rental estimate + refundable security deposit) prior to site dispatch via UPI, NEFT/RTGS, or Card. For registered companies, we require GST Certificate, Company PAN, and a signed Rental Agreement; for individual builders, Government ID and site address proof.'
   },
   {
     q: 'What happens if a rented machine encounters a breakdown on site?',
@@ -388,6 +388,6 @@ export const FAQS = [
   },
   {
     q: 'Can fuel (Diesel) be provided along with the equipment?',
-    a: 'We can deliver machines with a 100% full fuel tank or provide an on-demand bowser fuel delivery service for long-term construction projects in and around Chennai.'
+    a: 'Yes! You can choose either Full Tank (100%) or Half Tank (50%) diesel level at dispatch directly in our calculator and booking form, or request on-demand bowser fuel delivery for long-term projects in Chennai.'
   }
 ];

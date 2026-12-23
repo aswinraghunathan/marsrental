@@ -752,9 +752,9 @@ function resolveBookingInput(body) {
   const zone = CHENNAI_ZONES.find(z => z.id === body?.zoneId) || CHENNAI_ZONES[0];
   const days = parseInt(body?.durationDays, 10);
   if (!days || days < 1 || days > 180) return { error: 'Rental duration must be between 1 and 180 days.' };
-  const operatorIncluded = body?.operatorIncluded === true || body?.operatorIncluded === 'true';
-  const pricing = calculateRentalCost(equip, zone, days, operatorIncluded);
-  return { equip, zone, days, operatorIncluded, pricing };
+  const dieselLevel = body?.dieselLevel === 'half' ? 'half' : 'full';
+  const pricing = calculateRentalCost(equip, zone, days, dieselLevel);
+  return { equip, zone, days, dieselLevel, operatorIncluded: true, pricing };
 }
 
 app.get('/api/bookings', requireAuth, (req, res) => {
@@ -779,7 +779,7 @@ app.get('/api/bookings/:id', requireAuth, (req, res) => {
 app.post('/api/bookings', bookingLimiter, requireAuth, (req, res) => {
   const input = resolveBookingInput(req.body);
   if (input.error) return res.status(400).json({ success: false, message: input.error });
-  const { equip, zone, days, operatorIncluded, pricing } = input;
+  const { equip, zone, days, dieselLevel, operatorIncluded, pricing } = input;
 
   const live = db.getEquipmentStatuses()[equip.id];
   if (live && live.available === false) {
@@ -801,8 +801,11 @@ app.post('/api/bookings', bookingLimiter, requireAuth, (req, res) => {
     zoneId: zone.id,
     site: str(req.body?.site, 160) || 'Chennai City Site',
     operatorIncluded,
+    dieselLevel,
+    paymentTerms: '100% Advance Payment',
     totalAmount: pricing.grandTotal,
     deposit: equip.deposit,
+    advancePayable: pricing.advancePayable,
     pricing,
     status: 'Under Dispatch Review',
     startDate: start.toISOString().split('T')[0],
@@ -844,7 +847,7 @@ app.post('/api/inquiries', inquiryLimiter, (req, res) => {
   }
   const input = resolveBookingInput(b);
   if (input.error) return res.status(400).json({ success: false, message: input.error });
-  const { equip, zone, days, operatorIncluded, pricing } = input;
+  const { equip, zone, days, dieselLevel, operatorIncluded, pricing } = input;
 
   const inquiry = db.createInquiry({
     name,
@@ -855,7 +858,10 @@ app.post('/api/inquiries', inquiryLimiter, (req, res) => {
     zone: zone.name,
     site: str(b.site, 160) || 'Chennai City Site',
     operatorIncluded,
-    totalAmount: pricing.grandTotal
+    dieselLevel,
+    paymentTerms: '100% Advance Payment',
+    totalAmount: pricing.grandTotal,
+    advancePayable: pricing.advancePayable
   });
 
   console.log(`⚡ New inquiry ${inquiry.id}: ${inquiry.name} - ${inquiry.equipmentName}`);

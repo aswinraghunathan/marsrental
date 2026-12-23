@@ -1,5 +1,5 @@
 // MARS Equipment's Chennai - Shared pricing engine (used by browser AND server so prices can't be tampered with)
-export function calculateRentalCost(equip, zone, days, includeOperator) {
+export function calculateRentalCost(equip, zone, days, dieselLevel = 'full') {
   const safeDays = Math.min(180, Math.max(1, parseInt(days, 10) || 1));
   let discountPercent = 0;
   let discountNote = 'Standard Daily Rate';
@@ -16,12 +16,13 @@ export function calculateRentalCost(equip, zone, days, includeOperator) {
   const discountAmount = Math.round(rawEquipmentCost * (discountPercent / 100));
   const netEquipmentCost = rawEquipmentCost - discountAmount;
 
-  const operatorPerDay = includeOperator ? (equip.operatorRatePerDay || 800) : 0;
-  const totalOperatorCost = operatorPerDay * safeDays;
   const transportCost = zone ? zone.transport : 0;
-  const subtotal = netEquipmentCost + totalOperatorCost + transportCost;
+  const subtotal = netEquipmentCost + transportCost;
   const gst = Math.round(subtotal * 0.18);
   const grandTotal = subtotal + gst;
+  const deposit = equip.deposit || 0;
+  const advancePayable = grandTotal + deposit;
+  const normalizedDiesel = dieselLevel === 'half' ? 'half' : 'full';
 
   return {
     days: safeDays,
@@ -30,11 +31,14 @@ export function calculateRentalCost(equip, zone, days, includeOperator) {
     rawEquipmentCost,
     discountAmount,
     netEquipmentCost,
-    operatorPerDay,
-    totalOperatorCost,
+    operatorIncluded: true,
+    dieselLevel: normalizedDiesel,
+    dieselLabel: normalizedDiesel === 'half' ? 'Half Tank (50%)' : 'Full Tank (100%)',
     transportCost,
     subtotal,
     gst,
-    grandTotal
+    grandTotal,
+    deposit,
+    advancePayable
   };
 }

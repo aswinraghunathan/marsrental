@@ -370,7 +370,7 @@
             </div>
             <h4 style="font-size: 1rem; margin-bottom: 0.2rem;">${esc(b.equipmentName)}</h4>
             <div style="font-size: 0.82rem; color: var(--text-secondary);">
-              <strong>${esc(b.userName || 'Customer')}</strong> ${esc(b.userPhone || '')} • ${esc(b.zone)} • ${Number(b.durationDays) || 1} day(s) • ${b.operatorIncluded ? 'With operator' : 'Self-operated'} • <strong style="color: var(--accent-yellow);">${inr(b.totalAmount)}</strong>
+              <strong>${esc(b.userName || 'Customer')}</strong> ${esc(b.userPhone || '')} • ${esc(b.zone)} • ${Number(b.durationDays) || 1} day(s) • Operator Included • Diesel: ${b.dieselLevel === 'half' ? 'Half (50%)' : 'Full (100%)'} • <strong style="color: var(--accent-yellow);">${inr(b.totalAmount)}</strong> (100% Advance)
               ${b.endDate ? ` • Expected Return: <strong>${esc(b.endDate)}</strong>` : ''}
             </div>
           </div>
@@ -687,11 +687,11 @@
     });
 
     $('export-csv-btn').addEventListener('click', () => {
-      const cols = ['Booking ID', 'Created', 'Customer', 'Phone', 'Email', 'Machine', 'Zone', 'Days', 'Operator', 'Total (INR)', 'Status'];
+      const cols = ['Booking ID', 'Created', 'Customer', 'Phone', 'Email', 'Machine', 'Zone', 'Days', 'Operator', 'Diesel Level', 'Total (INR)', 'Status'];
       const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
       const lines = [cols.map(q).join(',')];
       for (const b of filteredBookings()) {
-        lines.push([b.id, b.createdAt, b.userName, b.userPhone, b.userEmail, b.equipmentName, b.zone, b.durationDays, b.operatorIncluded ? 'Yes' : 'No', b.totalAmount, b.status].map(q).join(','));
+        lines.push([b.id, b.createdAt, b.userName, b.userPhone, b.userEmail, b.equipmentName, b.zone, b.durationDays, 'Always Included', b.dieselLevel === 'half' ? 'Half (50%)' : 'Full (100%)', b.totalAmount, b.status].map(q).join(','));
       }
       const blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
       const a = document.createElement('a');
