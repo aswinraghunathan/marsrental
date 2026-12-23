@@ -2,19 +2,15 @@ services:
   - type: web
     name: mars-equipments-chennai
     runtime: node
-    plan: starter            # Starter ($7/mo) is required for a persistent disk (keeps customers & bookings safe)
+    plan: free               # 100% Free Tier ($0/mo) - pairs with free Neon.tech / Supabase PostgreSQL via DATABASE_URL
     buildCommand: npm install --omit=dev
     startCommand: npm start
     healthCheckPath: /api/health
-    disk:
-      name: mars-data
-      mountPath: /var/data
-      sizeGB: 1
     envVars:
       - key: NODE_ENV
         value: production
-      - key: DATA_DIR
-        value: /var/data
+      - key: DATABASE_URL
+        sync: false          # Paste free PostgreSQL connection string from neon.tech or supabase.com
       - key: SITE_URL
         sync: false
       - key: ADMIN_USERNAME

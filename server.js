@@ -40,8 +40,9 @@ const BOOKING_STATUSES = ['Under Dispatch Review', 'Dispatched to Site', 'Active
 const INQUIRY_STATUSES = ['New Lead', 'Contacted', 'Converted', 'Closed'];
 
 // ---------------------------------------------------------------------------------
-// Startup: migrate data, seed admin
+// Startup: connect free cloud DB (if DATABASE_URL set), migrate data, seed admin
 // ---------------------------------------------------------------------------------
+await db.connect();
 db.migrate({ production: isProd });
 const adminBoot = db.ensureAdmin({
   username: process.env.ADMIN_USERNAME || 'admin',
@@ -97,20 +98,27 @@ app.post('/api/admin/upload', express.json({ limit: '6mb' }), requireAdmin, (req
     if (!m) {
       return res.status(400).json({ success: false, message: 'Please upload a valid JPG, PNG, or WebP image.' });
     }
+    const mimeType = m[1].toLowerCase() === 'image/jpg' ? 'image/jpeg' : m[1].toLowerCase();
     const ext = m[2].toLowerCase() === 'jpeg' ? 'jpg' : m[2].toLowerCase();
     const buf = Buffer.from(m[3], 'base64');
     if (buf.length > 5 * 1024 * 1024) {
       return res.status(400).json({ success: false, message: 'Image must be 5 MB or smaller.' });
     }
-    const uploadDir = path.join(__dirname, 'assets', 'uploads');
-    if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
-    const filename = `eq-${Date.now().toString(36)}-${crypto.randomBytes(4).toString('hex')}.${ext}`;
-    fs.writeFileSync(path.join(uploadDir, filename), buf);
-    return res.json({ success: true, url: `assets/uploads/${filename}` });
+    const id = `eq-${Date.now().toString(36)}-${crypto.randomBytes(4).toString('hex')}.${ext}`;
+    db.saveMedia(id, { mimeType, base64: m[3] });
+    return res.json({ success: true, url: `/api/media/${id}` });
   } catch (err) {
     console.error('Upload error:', err);
     return res.status(500).json({ success: false, message: 'Failed to save image.' });
   }
+});
+
+app.get('/api/media/:id', (req, res) => {
+  const item = db.getMedia(req.params.id);
+  if (!item) return res.status(404).send('Not found');
+  res.setHeader('Content-Type', item.mimeType || 'image/jpeg');
+  res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+  return res.send(Buffer.from(item.base64, 'base64'));
 });
 app.use(express.json({ limit: '50kb' }));
 
@@ -1067,6 +1075,7 @@ app.get('/api/admin/system', requireAdmin, (req, res) => {
     success: true,
     system: {
       nodeEnv: process.env.NODE_ENV || 'development',
+      cloudDb: db.isCloudDbActive(),
       emailLive: isEmailConfigured(),
       smsLive: isSmsConfigured(),
       phoneOtpRequired: phoneOtpRequired(),

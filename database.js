@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
+import pg from 'pg';
 import { fileURLToPath } from 'url';
 import { EQUIPMENT_DATA } from './scripts/equipment-data.js';
 
@@ -25,6 +26,7 @@ const EMPTY_DB = () => ({
   inquiries: [],
   equipment: [],
   equipmentStatus: {},
+  media: {},
   passwordResets: [],
   otpLogs: []
 });
@@ -99,6 +101,9 @@ function demoSeed() {
 
 class Database {
   constructor() {
+    this.pool = null;
+    this._cache = null;
+    this._pgQueue = Promise.resolve();
     this.init();
   }
 
@@ -110,23 +115,52 @@ class Database {
     }
   }
 
-  readDb() {
+  isCloudDbActive() {
+    return Boolean(this.pool);
+  }
+
+  async connect() {
+    const dbUrl = (process.env.DATABASE_URL || '').trim();
+    if (!dbUrl || dbUrl.startsWith('your_') || dbUrl.includes('user:password@')) {
+      return false;
+    }
     try {
-      const content = fs.readFileSync(DB_FILE, 'utf8');
-      return JSON.parse(content);
+      const useSsl = !dbUrl.includes('localhost') && !dbUrl.includes('127.0.0.1');
+      this.pool = new pg.Pool({
+        connectionString: dbUrl,
+        ssl: useSsl ? { rejectUnauthorized: false } : false,
+        max: 3,
+        connectionTimeoutMillis: 10000
+      });
+      await this.pool.query(`
+        CREATE TABLE IF NOT EXISTS mars_store (
+          key TEXT PRIMARY KEY,
+          value JSONB NOT NULL,
+          updated_at TIMESTAMPTZ DEFAULT NOW()
+        )
+      `);
+      const res = await this.pool.query('SELECT value FROM mars_store WHERE key = $1', ['main']);
+      if (res.rows.length > 0 && res.rows[0].value) {
+        this._cache = res.rows[0].value;
+        this._writeLocalFile(this._cache);
+        console.log('☁️  Connected to Free PostgreSQL Cloud Database (data synced)');
+      } else {
+        const seed = this.readDb();
+        await this.pool.query(
+          'INSERT INTO mars_store (key, value) VALUES ($1, $2::jsonb) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()',
+          ['main', JSON.stringify(seed)]
+        );
+        console.log('☁️  Connected to Free PostgreSQL Cloud Database (initial seed uploaded)');
+      }
+      return true;
     } catch (err) {
-      console.error('Error reading database:', err.message);
-      try {
-        const backup = `${DB_FILE}.corrupt-${Date.now()}`;
-        if (fs.existsSync(DB_FILE)) fs.copyFileSync(DB_FILE, backup);
-        console.error('Corrupt database copied to', backup);
-      } catch {}
-      return EMPTY_DB();
+      console.warn('⚠️  PostgreSQL connection failed (falling back to local JSON):', err.message);
+      this.pool = null;
+      return false;
     }
   }
 
-  // Atomic write (temp file + rename) so a crash can never leave a half-written database
-  writeDb(data) {
+  _writeLocalFile(data) {
     try {
       const tmp = `${DB_FILE}.tmp`;
       fs.writeFileSync(tmp, JSON.stringify(data, null, 2), 'utf8');
@@ -134,6 +168,53 @@ class Database {
     } catch (err) {
       console.error('Error writing database:', err);
     }
+  }
+
+  readDb() {
+    if (this._cache) return this._cache;
+    try {
+      const content = fs.readFileSync(DB_FILE, 'utf8');
+      this._cache = JSON.parse(content);
+      return this._cache;
+    } catch (err) {
+      console.error('Error reading database:', err.message);
+      try {
+        const backup = `${DB_FILE}.corrupt-${Date.now()}`;
+        if (fs.existsSync(DB_FILE)) fs.copyFileSync(DB_FILE, backup);
+        console.error('Corrupt database copied to', backup);
+      } catch {}
+      this._cache = EMPTY_DB();
+      return this._cache;
+    }
+  }
+
+  // Atomic local write + async write-through to PostgreSQL when DATABASE_URL is configured
+  writeDb(data) {
+    this._cache = data;
+    this._writeLocalFile(data);
+    if (this.pool) {
+      const payload = JSON.stringify(data);
+      this._pgQueue = this._pgQueue
+        .then(() => this.pool.query(
+          'INSERT INTO mars_store (key, value, updated_at) VALUES ($1, $2::jsonb, NOW()) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()',
+          ['main', payload]
+        ))
+        .catch(err => console.error('PostgreSQL sync error:', err.message));
+    }
+  }
+
+  // --- Uploaded Media Store (persisted in DB so uploads survive free-tier restarts) ---
+  saveMedia(id, { mimeType, base64 }) {
+    const data = this.readDb();
+    if (!data.media) data.media = {};
+    data.media[id] = { mimeType, base64, createdAt: new Date().toISOString() };
+    this.writeDb(data);
+    return id;
+  }
+
+  getMedia(id) {
+    const data = this.readDb();
+    return (data.media || {})[id] || null;
   }
 
   // --- Startup migration & clean-up -------------------------------------------------

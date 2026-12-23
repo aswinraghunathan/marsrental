@@ -567,6 +567,7 @@
       const prod = system.nodeEnv === 'production';
       $('admin-system').innerHTML = `
         <div class="admin-card-list" style="margin-bottom: 1.5rem;">
+          ${row(system.cloudDb, 'Free Cloud Database (PostgreSQL)', system.cloudDb ? 'Connected to PostgreSQL — customers, bookings & photos persist across free-tier restarts.' : 'Set DATABASE_URL (free Neon.tech or Supabase PostgreSQL) so data persists on free hosting.')}
           ${row(system.emailLive, 'Real Email OTP (SMTP)', system.emailLive ? 'Verification emails are delivered to customers.' : 'Set SMTP_USER and SMTP_PASS (Gmail App Password) in your environment variables.')}
           ${row(system.smsLive, 'Real SMS OTP (Fast2SMS / Twilio)', system.smsLive ? 'Mobile OTP delivered by SMS.' : 'Optional. Without it, only email OTP is required in production.')}
           ${row(prod, 'Production mode', prod ? 'NODE_ENV=production (demo accounts removed, OTPs never shown on screen).' : 'Set NODE_ENV=production on the live server.')}
