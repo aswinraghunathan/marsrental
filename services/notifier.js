@@ -11,7 +11,10 @@ function isPlaceholder(val) {
   return !v || v.startsWith('your_') || v.startsWith('your-') || v.includes('app_password') || v.includes('app-password') || v.includes('change_this');
 }
 
-export const isEmailConfigured = () => !isPlaceholder(process.env.SMTP_USER) && !isPlaceholder(process.env.SMTP_PASS);
+const isSmtpConfigured = () => !isPlaceholder(process.env.SMTP_USER) && !isPlaceholder(process.env.SMTP_PASS);
+const isResendConfigured = () => !isPlaceholder(process.env.RESEND_API_KEY);
+const isBrevoConfigured = () => !isPlaceholder(process.env.BREVO_API_KEY);
+export const isEmailConfigured = () => isResendConfigured() || isBrevoConfigured() || isSmtpConfigured();
 export const isSmsConfigured = () =>
   !isPlaceholder(process.env.FAST2SMS_API_KEY) ||
   (!isPlaceholder(process.env.TWILIO_ACCOUNT_SID) && !isPlaceholder(process.env.TWILIO_AUTH_TOKEN) && !isPlaceholder(process.env.TWILIO_PHONE_NUMBER));
@@ -30,7 +33,7 @@ let transporterMode = 'none'; // 'smtp' | 'ethereal'
 export async function getTransporter() {
   if (transporter) return { mailer: transporter, mode: transporterMode };
 
-  if (isEmailConfigured()) {
+  if (isSmtpConfigured()) {
     transporter = nodemailer.createTransport({
       host: process.env.SMTP_HOST || 'smtp.gmail.com',
       port: parseInt(process.env.SMTP_PORT || '587', 10),
@@ -62,8 +65,61 @@ export async function getTransporter() {
   return { mailer: transporter, mode: transporterMode };
 }
 
+function senderEmail() {
+  if (!isPlaceholder(process.env.EMAIL_FROM)) return process.env.EMAIL_FROM.trim();
+  if (!isPlaceholder(process.env.SMTP_USER)) return process.env.SMTP_USER.trim();
+  return 'onboarding@resend.dev';
+}
+
 function fromAddress() {
-  return `"${BRAND}" <${isEmailConfigured() ? process.env.SMTP_USER : 'noreply@marsequipments.local'}>`;
+  return `"${BRAND}" <${senderEmail()}>`;
+}
+
+// Unified email delivery: HTTPS APIs (Resend / Brevo) work on Render Free Tier where SMTP ports are blocked.
+async function deliverEmail({ to, subject, html }) {
+  if (isResendConfigured()) {
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${process.env.RESEND_API_KEY.trim()}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ from: fromAddress(), to: [to], subject, html }),
+      signal: AbortSignal.timeout(10000)
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.message || `Resend HTTP ${res.status}`);
+    return { mode: 'resend', isRealEmail: true, messageId: data.id || null, previewUrl: null };
+  }
+
+  if (isBrevoConfigured()) {
+    const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: {
+        'api-key': process.env.BREVO_API_KEY.trim(),
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        sender: { name: BRAND, email: senderEmail() },
+        to: [{ email: to }],
+        subject,
+        htmlContent: html
+      }),
+      signal: AbortSignal.timeout(10000)
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.message || `Brevo HTTP ${res.status}`);
+    return { mode: 'brevo', isRealEmail: true, messageId: data.messageId || null, previewUrl: null };
+  }
+
+  const { mailer, mode } = await getTransporter();
+  const info = await mailer.sendMail({ from: fromAddress(), to, subject, html });
+  return {
+    mode,
+    isRealEmail: mode === 'smtp',
+    messageId: info.messageId,
+    previewUrl: nodemailer.getTestMessageUrl(info) || null
+  };
 }
 
 function emailShell(bodyHtml, preheader = '') {
@@ -86,7 +142,6 @@ function emailShell(bodyHtml, preheader = '') {
 // 1. Email OTP (registration / password reset)
 export async function sendEmailOtp({ email, name, emailOtp, purpose = 'registration' }) {
   try {
-    const { mailer, mode } = await getTransporter();
     const isReset = purpose === 'password_reset';
     const subject = isReset
       ? `${emailOtp} is your password reset code - ${BRAND}`
@@ -105,10 +160,9 @@ export async function sendEmailOtp({ email, name, emailOtp, purpose = 'registrat
         <p style="font-size:12px;color:#94A3B8;margin-bottom:0;">This code is valid for <strong>${isReset ? '10' : '5'} minutes</strong>. Never share this code with anyone — our team will never ask for it.</p>
       </div>`, `Your verification code is ${emailOtp}`);
 
-    const info = await mailer.sendMail({ from: fromAddress(), to: email, subject, html });
-    const previewUrl = nodemailer.getTestMessageUrl(info) || null;
-    console.log(`✉️  Email OTP sent to ${email} (${mode})`);
-    return { success: true, mode, isRealSmtp: mode === 'smtp', messageId: info.messageId, previewUrl };
+    const info = await deliverEmail({ to: email, subject, html });
+    console.log(`✉️  Email OTP sent to ${email} (${info.mode})`);
+    return { success: true, mode: info.mode, isRealSmtp: info.isRealEmail, messageId: info.messageId, previewUrl: info.previewUrl };
   } catch (err) {
     console.warn('Email OTP dispatch failed:', err.message);
     return { success: false, mode: 'none', isRealSmtp: false, error: err.message, previewUrl: null };
@@ -180,10 +234,9 @@ export async function sendPhoneOtp({ phone, name, phoneOtp }) {
 // 3. Booking / inquiry / dispatch alert emails (separate copies for staff and customer)
 export async function sendBookingAlertEmail({ eventType = 'NEW_BOOKING', record, customerEmail = null }) {
   try {
-    const { mailer } = await getTransporter();
     const adminEmail = !isPlaceholder(process.env.ADMIN_EMAIL)
       ? process.env.ADMIN_EMAIL
-      : (isEmailConfigured() ? process.env.SMTP_USER : null);
+      : (!isPlaceholder(process.env.SMTP_USER) ? process.env.SMTP_USER : null);
 
     const titles = {
       NEW_BOOKING: `New booking ${record.id}`,
@@ -208,10 +261,10 @@ export async function sendBookingAlertEmail({ eventType = 'NEW_BOOKING', record,
 
     const sends = [];
     if (adminEmail) {
-      sends.push(mailer.sendMail({ from: fromAddress(), to: adminEmail, subject: `[Dispatch] ${title}`, html: detailsHtml(true) }));
+      sends.push(deliverEmail({ to: adminEmail, subject: `[Dispatch] ${title}`, html: detailsHtml(true) }));
     }
     if (customerEmail && customerEmail !== adminEmail) {
-      sends.push(mailer.sendMail({ from: fromAddress(), to: customerEmail, subject: `${title} - ${BRAND}`, html: detailsHtml(false) }));
+      sends.push(deliverEmail({ to: customerEmail, subject: `${title} - ${BRAND}`, html: detailsHtml(false) }));
     }
     if (sends.length === 0) return { success: false };
     await Promise.all(sends);
@@ -225,9 +278,7 @@ export async function sendBookingAlertEmail({ eventType = 'NEW_BOOKING', record,
 // 4. Welcome email after successful registration
 export async function sendWelcomeEmail({ email, name }) {
   try {
-    const { mailer } = await getTransporter();
-    await mailer.sendMail({
-      from: fromAddress(),
+    await deliverEmail({
       to: email,
       subject: `Welcome to ${BRAND}`,
       html: emailShell(`
